@@ -18,20 +18,20 @@ from pathlib import Path
 
 PROJECT_NAME = "Book Translator AI"
 
-VERSION = "2.0"
+VERSION = "2.2"
 
 # =====================================================
 # Book Information
 # =====================================================
 
-BOOK_TITLE = "Your Book Name "
+BOOK_TITLE = "Your Book Title"
 
 BOOK_TOPIC = """
-Your book Abstract for translation model attention
 
+Your Book Topic
 """
 
-SOURCE_LANGUAGE = "English"
+SOURCE_LANGUAGE = "English "
 
 TARGET_LANGUAGE = "Persian" 
 
@@ -77,25 +77,31 @@ CHECKPOINT_FILE = OUTPUT_DIR / "checkpoint.json"
 
 LOG_FILE = LOG_DIR / "translator.log"
 
+
+OCR_FULL_FILE = OUTPUT_DIR / f"{safe_filename(BOOK_TITLE)}.ocr.full.md"
+TRANSLATION_FULL_FILE = OUTPUT_DIR / f"{safe_filename(BOOK_TITLE)}.translation.full.md"
+CHECKPOINT_TRANSLATE_FILE = OUTPUT_DIR / "checkpoint_translate.json"
+
+
 # =====================================================
 # Ollama
 # =====================================================
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 
-TIMEOUT = 300
+TIMEOUT = 1000
 
-STREAM = False
+STREAM = True
 
 # =====================================================
 # Models
 # =====================================================
 
-OCR_MODEL ="deepseek-ocr:latest"  #"glm-ocr:latest"  "deepseek-ocr:latest" 
+OCR_MODEL =  "deepseek-ocr:3b"  #"glm-ocr:latest"  "deepseek-ocr:latest" 
 
-TRANSLATE_MODEL =  "translategemma:4b "   #"Gemma4:e4b" "translategemma:4b "
+TRANSLATE_MODEL = "gemma4Translate:latest" #"translategemma:4b "   "Gemma4:26b" #"gpt-oss:20B"
 
-BACKUP_MODEL ="Gemma4:latest " #"translategemma:4b " 
+BACKUP_MODEL ="translategemma:4b " #Gemma4:latest " #"translategemma:4b " 
 
 # =====================================================
 # Retry
@@ -161,6 +167,17 @@ LOG_LEVEL = "INFO"
 SAVE_JSON = True
 
 SAVE_MARKDOWN = True
+
+
+# =====================================================
+# DeepSeek API (برای ترجمه)
+# =====================================================
+
+DEEPSEEK_API_KEY = "sk-Your Api Key here"  # کلید API خود را اینجا وارد کنید
+DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
+DEEPSEEK_MODEL = "deepseek-v4-pro"  # یا "deepseek-reasoner" برای مدل استدلالی
+DEEPSEEK_MAX_TOKENS = 8000
+DEEPSEEK_TEMPERATURE = 0.3
 
 
 

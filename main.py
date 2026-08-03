@@ -1,7 +1,13 @@
 # =====================================================
 # BookTranslatorAI
 # Main Program
-# Version 2.0
+# Version 3
+# two stage trnaslation
+# =====================================================
+# =====================================================
+# BookTranslatorAI
+# Main Program
+# Version 2.0 (Refactored for two-phase OCR & Translate)
 # =====================================================
 
 import base64
@@ -22,11 +28,11 @@ from config import (
     INPUT_DIR,
     OUTPUT_DIR,
     JSON_DIR,
-    MARKDOWN_FILE,
-    OCR_MARKDOWN_FILE,
-    TRANSLATION_MARKDOWN_FILE,
-    BILINGUAL_MARKDOWN_FILE,
-    CHECKPOINT_FILE,
+    LOG_DIR,
+    TEMP_DIR,
+    OCR_FULL_FILE,
+    TRANSLATION_FULL_FILE,
+    CHECKPOINT_TRANSLATE_FILE,
     LOG_FILE,
     BOOK_TITLE,
     BOOK_TOPIC,
@@ -43,11 +49,51 @@ from config import (
     SUPPORTED_IMAGES,
     EMPTY_PAGE_TEXT,
     FAILED_TRANSLATION,
+    DEEPSEEK_API_KEY,
 )
 from prompts import (
     OCR_PROMPT,
     TRANSLATION_PROMPT,
 )
+
+# =====================================================
+# DeepSeek API
+# =====================================================
+
+def call_deepseek_api(prompt, max_tokens=None, temperature=None):
+    """ارسال درخواست به API DeepSeek برای ترجمه"""
+    import os
+    from config import DEEPSEEK_API_KEY, DEEPSEEK_API_URL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, DEEPSEEK_TEMPERATURE
+
+    headers = {
+        "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "model": DEEPSEEK_MODEL,
+        "messages": [
+            {"role": "system", "content": "You are an expert Persian translator for scientific books."},
+            {"role": "user", "content": prompt}
+        ],
+        "max_tokens": max_tokens or DEEPSEEK_MAX_TOKENS,
+        "temperature": temperature if temperature is not None else DEEPSEEK_TEMPERATURE,
+        "stream": False
+    }
+
+    try:
+        response = requests.post(DEEPSEEK_API_URL, json=payload, headers=headers, timeout=120)
+        response.raise_for_status()
+        result = response.json()
+        return result['choices'][0]['message']['content'].strip()
+    except requests.exceptions.Timeout:
+        logger.error("DeepSeek API timeout.")
+        return ""
+    except requests.exceptions.RequestException as e:
+        logger.error(f"DeepSeek API error: {e}")
+        if hasattr(e, 'response') and e.response:
+            logger.error(f"Response: {e.response.text}")
+        return ""
 
 # =====================================================
 # HTTP Session
@@ -60,296 +106,175 @@ session = requests.Session()
 # =====================================================
 
 logging.basicConfig(
-
     filename=LOG_FILE,
-
     level=logging.INFO,
-
     encoding="utf-8",
-
     format="%(asctime)s | %(levelname)s | %(message)s"
-
 )
-
 logger = logging.getLogger(__name__)
 
 # =====================================================
-# Startup
+# Startup & Helpers
 # =====================================================
 
 def print_header():
-
     print("=" * 60)
     print(f"{PROJECT_NAME}   v{VERSION}")
     print("=" * 60)
     print()
 
-
 def print_ok(text):
-
     print(f"✓ {text}")
 
-
 def print_error(text):
-
     print(f"✗ {text}")
 
+def print_warning(text):
+    print(f"⚠ {text}")
 
 def check_ollama():
-    """
-    بررسی اجرای Ollama
-    """
-
+    """بررسی اجرای Ollama"""
     try:
-
-        requests.get(
-
-            "http://127.0.0.1:11434",
-
-            timeout=2
-
-        )
-
+        requests.get("http://127.0.0.1:11434", timeout=2)
         return True
-
     except:
-
         return False
 
-
 def startup():
-    """
-    بررسی اولیه برنامه
-    """
-
+    """بررسی اولیه و دریافت لیست تصاویر"""
     print_header()
-
     print("Checking Ollama...")
-
     if not check_ollama():
-
         print_error("Ollama is not running.")
         print()
         print("Please start Ollama and run the program again.")
         print()
-
         input("Press Enter to exit...")
-
-        return False
+        return None
 
     print_ok("Ollama is running.")
 
+    # ایجاد پوشه‌های ضروری
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    JSON_DIR.mkdir(parents=True, exist_ok=True)
+    TEMP_DIR.mkdir(parents=True, exist_ok=True)
+
+    # لیست تصاویر
     if not INPUT_DIR.exists():
-
         print_error("Input folder not found.")
-
-        return False
-
-    OUTPUT_DIR.mkdir(
-
-        parents=True,
-
-        exist_ok=True
-
-    )
+        return []
 
     images = sorted(
-
-        [
-
-            file
-
-            for file in INPUT_DIR.iterdir()
-
-            if file.suffix.lower() in SUPPORTED_IMAGES
-
-        ],
-
+        [file for file in INPUT_DIR.iterdir() if file.suffix.lower() in SUPPORTED_IMAGES],
         key=lambda f: int(re.findall(r"\d+", f.stem)[-1]) if re.findall(r"\d+", f.stem) else 0
-
     )
 
     if not images:
-
-        print_error("No images found.")
-
-        return False
-
-    print_ok(f"Pages Found : {len(images)}")
+        print_warning("No images found in input folder.")
+    else:
+        print_ok(f"Pages Found : {len(images)}")
 
     print()
-
     print("-" * 60)
-
     print("Configuration")
-
     print("-" * 60)
-
     print(f"OCR Model       : {OCR_MODEL}")
     print(f"Translate Model : {TRANSLATE_MODEL}")
     print(f"Backup Model    : {BACKUP_MODEL}")
-
     print()
-
     print(f"Book Title : {BOOK_TITLE}")
-
     print("-" * 60)
-
     print()
 
     return images
+
 # =====================================================
-# Checkpoint
+# Checkpoint for Translation (Paragraph-based)
 # =====================================================
 
-def load_checkpoint():
-    """
-    خواندن آخرین وضعیت ترجمه
-    """
-
-    if not CHECKPOINT_FILE.exists():
-
-        return {
-            "page": 0,
-            "context": ""
-        }
-
+def load_translate_checkpoint():
+    """خواندن آخرین وضعیت ترجمه‌ی پاراگراف‌ها"""
+    if not CHECKPOINT_TRANSLATE_FILE.exists():
+        return None
     try:
-
-        with open(
-            CHECKPOINT_FILE,
-            "r",
-            encoding="utf-8"
-        ) as f:
-
+        with open(CHECKPOINT_TRANSLATE_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
-
     except Exception as e:
+        logger.error(f"Error loading translate checkpoint: {e}")
+        return None
 
-        logger.error(e)
-
-        return {
-            "page": 0,
-            "context": ""
-        }
-
-
-def save_checkpoint(page, context):
-    """
-    ذخیره آخرین صفحه ترجمه شده
-    """
-
-    with open(
-        CHECKPOINT_FILE,
-        "w",
-        encoding="utf-8"
-    ) as f:
-
+def save_translate_checkpoint(index, page, context):
+    """ذخیره وضعیت ترجمه‌ی پاراگراف‌ها"""
+    with open(CHECKPOINT_TRANSLATE_FILE, "w", encoding="utf-8") as f:
         json.dump(
-
-            {
-                "page": page,
-                "context": context
-            },
-
+            {"last_index": index, "last_page": page, "context": context},
             f,
-
             ensure_ascii=False,
-
             indent=4
-
         )
-
 
 # =====================================================
 # Ollama
 # =====================================================
 
+import sys  # این کتابخانه را در بالای فایل main.py اضافه کنید
+
 def call_ollama(model, prompt, image=None):
-    """
-    ارسال درخواست به Ollama
-    """
-
+    """ارسال درخواست به Ollama به همراه نمایش زنده خروجی (Streaming)"""
     payload = {
-
         "model": model,
-
         "prompt": prompt,
-
-        "stream": STREAM,
-
+        "stream": True,  # اجبار به فعال بودن استریم برای دیباگ
+        "think": False,
         "options": {
-
             "temperature": TEMPERATURE,
-
             "top_p": TOP_P,
-
             "top_k": TOP_K,
-
             "repeat_penalty": REPEAT_PENALTY,
-
-            "num_predict": NUM_PREDICT
-
+            "num_predict": NUM_PREDICT,
         }
-
     }
-
+    
     if image:
-
         with open(image, "rb") as f:
-
-            payload["images"] = [
-
-                base64.b64encode(
-
-                    f.read()
-
-                ).decode()
-
-            ]
+            payload["images"] = [base64.b64encode(f.read()).decode()]
 
     for attempt in range(MAX_RETRY):
-
         try:
-
-            response = session.post(
-
-                OLLAMA_URL,
-
-                json=payload,
-
-                timeout=TIMEOUT
-
-            )
-
+            # ارسال درخواست با قابلیت stream=True در requests
+            response = session.post(OLLAMA_URL, json=payload, timeout=TIMEOUT, stream=True)
             response.raise_for_status()
 
-            answer = response.json().get(
+            full_text = ""
+            print(f"\n--- [Streaming Output from {model}] ---", flush=True)
 
-                "response",
+            # خواندن خط‌به‌خط پاسخ‌های JSON از اولاما
+            for line in response.iter_lines():
+                if line:
+                    chunk = json.loads(line.decode("utf-8"))
+                    text_chunk = chunk.get("response", "")
+                    
+                    # افزودن تکه متن به متن کل
+                    full_text += text_chunk
+                    
+                    # چاپ زنده تکه متن در ترمینال بدون رفتن به خط بعد
+                    print(text_chunk, end="", flush=True)
 
-                ""
+            print("\n----------------------------------------\n", flush=True)
 
-            ).strip()
+            # پاک‌سازی تگ‌های احتمالی تفکر (مثل <think> یا channel thoughts)
+            cleaned_text = re.sub(r'<think>.*?</think>', '', full_text, flags=re.DOTALL)
+            cleaned_text = re.sub(r'<\|channel\|>thought.*?<\|channel\|>', '', cleaned_text, flags=re.DOTALL)
 
-            if answer:
-
-                return answer
+            if cleaned_text.strip():
+                return cleaned_text.strip()
 
         except Exception as e:
+            logger.warning(f"{model} Retry {attempt+1}: {e}")
+            print(f"\n⚠ Error in streaming: {e}")
 
-            logger.warning(
-
-                f"{model} Retry {attempt+1}: {e}"
-
-            )
-
-    logger.error(
-
-        f"{model} failed."
-
-    )
-
+    logger.error(f"{model} failed.")
     return ""
 
 
@@ -358,503 +283,271 @@ def call_ollama(model, prompt, image=None):
 # =====================================================
 
 def ocr_page(image_path):
-    """
-    OCR یک صفحه
-    """
-
-    text = call_ollama(
-
-        OCR_MODEL,
-
-        OCR_PROMPT,
-
-        image_path
-
-    )
-
+    """OCR یک صفحه"""
+    text = call_ollama(OCR_MODEL, OCR_PROMPT, image_path)
     if not text:
-
         return EMPTY_PAGE_TEXT
-
-    cleaned_text = clean_ocr_output(text) 
+    cleaned_text = clean_ocr_output(text)
     return cleaned_text
 
-
-# =====================================================
-# Clean OCR
-# =====================================================
-
 def clean_ocr_output(text):
-    # ۱. تبدیل براکت‌های بلاک ریاضی به $$ (اگر مدل باز هم خطا کرد)
+    # ۱. تبدیل براکت‌های بلاک ریاضی به $$
     text = re.sub(r'\\\[', '$$\n', text)
     text = re.sub(r'\\\]', '\n$$', text)
-    
     # ۲. تبدیل پرانتزهای ریاضی اینلاین به $
     text = re.sub(r'\\\(', '$', text)
     text = re.sub(r'\\\)', '$', text)
-    
-    # ۳. حذف هرگونه مختصات جا مانده احتمالی (مثل text517, 730, ...)
+    # ۳. حذف مختصات احتمالی
     text = re.compile(r'(text|equation)\d+,\s*\d+,\s*\d+,\s*\d+').sub('', text)
-    
     return text.strip()
 
 # =====================================================
-# Translation
+# Translation Helpers
 # =====================================================
 
-def translate_page(text, context=""):
-    """
-    ترجمه یک صفحه
-    """
-
+def translate_page(text, context="", use_api=False):
+    """ترجمه با انتخاب روش (Ollama یا API)"""
     if not text:
-
         return FAILED_TRANSLATION
-
     if text == EMPTY_PAGE_TEXT:
-
         return EMPTY_PAGE_TEXT
 
     prompt = TRANSLATION_PROMPT.format(
-
         BOOK_TITLE=BOOK_TITLE,
-
         BOOK_TOPIC=BOOK_TOPIC,
-
         CONTEXT=context,
-
         TEXT=text
-
     )
 
-    translated = call_ollama(
+    if use_api:
+        translated = call_deepseek_api(prompt)
+        if translated:
+            return translated
+        # در صورت خطا، fallback به Ollama
+        logger.warning("DeepSeek API failed, falling back to Ollama.")
 
-        TRANSLATE_MODEL,
-
-        prompt
-
-    )
-
+    # استفاده از Ollama محلی
+    translated = call_ollama(TRANSLATE_MODEL, prompt)
     if translated:
-
         return translated
 
-    logger.warning(
-
-        "Using backup model."
-
-    )
-
-    translated = call_ollama(
-
-        BACKUP_MODEL,
-
-        prompt
-
-    )
-
+    logger.warning("Using backup model.")
+    translated = call_ollama(BACKUP_MODEL, prompt)
     if translated:
-
         return translated
 
     return FAILED_TRANSLATION
 
-# =====================================================
-# Utility Functions
-# =====================================================
-
 def detect_loop(text):
-    """
-    تشخیص ساده خروجی خراب یا تکراری
-    """
-
+    """تشخیص خروجی خراب یا تکراری"""
     if not text:
-
         return True
-
     text = text.strip()
-
     if text == EMPTY_PAGE_TEXT:
-
         return False
 
     lower = text.lower()
-
     bad_patterns = (
-    "i'm sorry",
-    "as an ai",
-    "i cannot",
-    "translation:",
-    "translated:",
-    "```",
-    "strict formatting rules", # اضافه شد برای شکار لوپ پرامپت
-    "math formulas:",          # اضافه شد برای شکار لوپ پرامپت
-    "pipeline inhibitions"     # اضافه شد برای شکار لوپ پرامپت
-)
-
+        "i'm sorry",
+        "as an ai",
+        "i cannot",
+        "translation:",
+        "translated:",
+        "```",
+        "strict formatting rules",
+        "math formulas:",
+        "pipeline inhibitions"
+    )
     for item in bad_patterns:
-
         if item in lower:
-
             return True
 
-    lines = [
-
-        line.strip()
-
-        for line in text.splitlines()
-
-        if line.strip()
-
-    ]
-
-    if len(lines) >= 3:
-
-        if len(set(lines)) == 1:
-
-            return True
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if len(lines) >= 3 and len(set(lines)) == 1:
+        return True
 
     return False
 
-
-# =====================================================
-
-def extract_last_paragraph(text):
-    """
-    استخراج آخرین پاراگراف
-    """
-
-    if not text:
-
-        return ""
-
-    paragraphs = [
-
-        p.strip()
-
-        for p in re.split(
-
-            r"\n\s*\n",
-
-            text
-
-        )
-
-        if p.strip()
-
-    ]
-
-    if not paragraphs:
-
-        return ""
-
-    return paragraphs[-1]
-
-
-# =====================================================
-
-def save_json(page, ocr_text, translation):
-    """
-    ذخیره JSON
-    """
-
-    if not SAVE_JSON:
-
-        return
-
-    filename = JSON_DIR / f"{page:04d}.json"
-
-    data = {
-
-        "page": page,
-
-        "ocr": ocr_text,
-
-        "translation": translation
-
-    }
-
-    with open(
-
-        filename,
-
-        "w",
-
-        encoding="utf-8"
-
-    ) as f:
-
-        json.dump(
-
-            data,
-
-            f,
-
-            ensure_ascii=False,
-
-            indent=4
-
-        )
-
-
-# =====================================================
-
-def save_markdown(page, translation):
-    """
-    افزودن صفحه به Markdown
-    """
-
-    if not SAVE_MARKDOWN:
-
-        return
-
-    with open(
-
-        MARKDOWN_FILE,
-
-        "a",
-
-        encoding="utf-8"
-
-    ) as f:
-
-        f.write("\n\n")
-        f.write("=" * 50)
-        f.write("\n")
-        f.write(f"## Page {page}")
-        f.write("\n\n")
-        f.write(translation)
-        f.write("\n")
-
-
-# =====================================================
-# Save OCR Markdown
-# =====================================================
-
-def save_ocr_markdown(page, ocr_text):
-    """
-    ذخیره متن OCR
-    """
-
-    with open(
-
-        OCR_MARKDOWN_FILE,
-
-        "a",
-
-        encoding="utf-8"
-
-    ) as f:
-
-        f.write(f"# Page {page}\n\n")
-
-        f.write(ocr_text.strip())
-
-        f.write("\n\n")
-
-        f.write("---")
-
-        f.write("\n\n")
-
-
-        # =====================================================
-# Save Translation Markdown
-# =====================================================
-
-def save_translation_markdown(page, translation):
-    """
-    ذخیره ترجمه
-    """
-
-    with open(
-
-        TRANSLATION_MARKDOWN_FILE,
-
-        "a",
-
-        encoding="utf-8"
-
-    ) as f:
-
-        f.write(f"# Page {page}\n\n")
-
-        f.write(translation.strip())
-
-        f.write("\n\n")
-
-        f.write("---")
-
-        f.write("\n\n")
-
-        # =====================================================
-# Save Bilingual Markdown
-# =====================================================
-
-def save_bilingual_markdown(page, ocr_text, translation):
-    """
-    ذخیره نسخه دوزبانه
-    """
-
-    with open(
-
-        BILINGUAL_MARKDOWN_FILE,
-
-        "a",
-
-        encoding="utf-8"
-
-    ) as f:
-
-        f.write(f"# Page {page}\n\n")
-
-        f.write("## Original\n\n")
-
-        f.write(ocr_text.strip())
-
-        f.write("\n\n")
-
-        f.write("## Translation\n\n")
-
-        f.write(translation.strip())
-
-        f.write("\n\n")
-
-        f.write("---")
-
-        f.write("\n\n")
-# =====================================================
-
 def process_translation(ocr_text, context):
-    """
-    کنترل کیفیت ترجمه
-    """
-
-    translated = translate_page(
-
-        ocr_text,
-
-        context
-
-    )
-
+    """کنترل کیفیت ترجمه"""
+    translated = translate_page(ocr_text, context)
     if translated == FAILED_TRANSLATION:
-
         return translated
-
     if detect_loop(translated):
-
-        logger.warning(
-
-            "Loop detected."
-
-        )
-
+        logger.warning("Loop detected.")
         return FAILED_TRANSLATION
-
     return translated
 
+def extract_last_paragraph(text):
+    """استخراج آخرین پاراگراف از یک متن"""
+    if not text:
+        return ""
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    if not paragraphs:
+        return ""
+    return paragraphs[-1]
+
 # =====================================================
-# Main Pipeline
+# Phase 1: OCR All Pages
+# =====================================================
+
+def ocr_all_pages(images):
+    """OCR تمام صفحات و ذخیره در یک فایل مارک‌داون یکپارچه"""
+    total = len(images)
+    print(f"\nStarting OCR of {total} pages...\n")
+
+    # پاک کردن فایل قبلی
+    with open(OCR_FULL_FILE, "w", encoding="utf-8") as f:
+        pass
+
+    for idx, image_path in enumerate(images, start=1):
+        print(f"[{idx}/{total}] OCRing {image_path.name}...")
+        ocr_text = ocr_page(image_path)
+
+        with open(OCR_FULL_FILE, "a", encoding="utf-8") as f:
+            f.write(f"# Page {idx}\n\n")
+            f.write(ocr_text.strip())
+            f.write("\n\n")
+
+        print(f"Page {idx} done.")
+
+    print(f"\n✅ OCR completed. Output saved to: {OCR_FULL_FILE}")
+    print("📝 Edit this file, then run the program again and choose Translate.")
+
+# =====================================================
+# Phase 2: Extract Paragraphs from OCR File
+# =====================================================
+
+def extract_pages_from_ocr_file():
+    """خواندن فایل OCR و استخراج محتوای هر صفحه به‌صورت یک قطعه"""
+    with open(OCR_FULL_FILE, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    # تقسیم بر اساس سرصفحه‌های # Page
+    parts = re.split(r'(?m)^(# Page \d+\s*\n)', content)
+    pages = []
+
+    for i in range(1, len(parts), 2):
+        header = parts[i].strip()
+        text = parts[i+1].strip() if i+1 < len(parts) else ""
+
+        match = re.search(r'# Page (\d+)', header)
+        if not match:
+            continue
+        page_num = int(match.group(1))
+
+        # کل متن صفحه را به‌عنوان یک قطعه ذخیره می‌کنیم
+        pages.append((page_num, text))
+
+    return pages
+
+# =====================================================
+# Phase 2: Translate Paragraphs
+# =====================================================
+
+def translate_pages():
+    """ترجمهٔ صفحات با انتخاب روش ترجمه (Ollama یا API)"""
+    if not OCR_FULL_FILE.exists():
+        print_error("OCR file not found. Please run OCR first.")
+        return
+
+    # ========== انتخاب موتور ترجمه ==========
+    print("\n" + "-" * 40)
+    print("Select translation engine:")
+    print("1. Ollama (local, free, slower)")
+    print("2. DeepSeek API (cloud, faster, requires API key)")
+    choice = input("Enter 1 or 2: ").strip()
+    use_api = (choice == "2")
+
+    if use_api:
+        # بررسی وجود کلید API
+        if not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY == "sk-...":
+            print_warning("DEEPSEEK_API_KEY is not set in config.py. Falling back to Ollama.")
+            use_api = False
+        else:
+            print_ok("Using DeepSeek API for translation.")
+    else:
+        print_ok("Using Ollama (local) for translation.")
+    print("-" * 40 + "\n")
+
+    # ========== استخراج صفحات ==========
+    pages = extract_pages_from_ocr_file()
+    total = len(pages)
+    if total == 0:
+        print_error("No pages found in OCR file.")
+        return
+
+    print(f"\nFound {total} pages to translate.\n")
+
+    # ========== بارگذاری checkpoint ==========
+    checkpoint = load_translate_checkpoint()
+    if checkpoint and "last_index" in checkpoint:
+        start_index = checkpoint["last_index"] + 1
+        context = checkpoint.get("context", "")
+        last_written_page = checkpoint.get("last_page", None)
+        print(f"Resuming from page {start_index+1}...")
+    else:
+        start_index = 0
+        context = ""
+        last_written_page = None
+        # پاک کردن فایل قبلی
+        with open(TRANSLATION_FULL_FILE, "w", encoding="utf-8") as f:
+            pass
+        print("Starting fresh translation.")
+
+    # ========== حلقه‌ی ترجمه ==========
+    for i in range(start_index, total):
+        page_num, page_text = pages[i]
+
+        print(f"Translating page {i+1}/{total} (page {page_num})...")
+        # ارسال use_api به تابع translate_page
+        translation = translate_page(page_text, context, use_api=use_api)
+
+        if translation == FAILED_TRANSLATION:
+            print_error(f"Translation failed for page {i+1}. Stopping.")
+            save_translate_checkpoint(i - 1, last_written_page, context)
+            return
+
+        # نوشتن در فایل
+        with open(TRANSLATION_FULL_FILE, "a", encoding="utf-8") as f:
+            if last_written_page is not None and last_written_page != page_num:
+                f.write("\n")
+            f.write(f"# Page {page_num}\n\n")
+            f.write(translation)
+            f.write("\n\n")
+            last_written_page = page_num
+
+        # به‌روزرسانی context و checkpoint
+        context = extract_last_paragraph(translation)
+        save_translate_checkpoint(i, page_num, context)
+
+    print(f"\n✅ All pages translated. Output saved to: {TRANSLATION_FULL_FILE}")    
+# =====================================================
+# Main Program
 # =====================================================
 
 def main():
-
-    # بررسی اولیه
     images = startup()
-
-    if not images:
+    if images is None:  # خطای جدی (مثلاً Ollama اجرا نیست)
         return
 
-    # ایجاد پوشه‌های خروجی
-    if SAVE_JSON:
-        JSON_DIR.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+    print("Choose mode:")
+    print("1. OCR only (generate OCR file for editing)")
+    print("2. Translate from existing OCR file")
+    choice = input("Enter 1 or 2: ").strip()
 
-    # بارگذاری آخرین وضعیت
-    checkpoint = load_checkpoint()
-
-    start_page = checkpoint["page"]
-
-    context = checkpoint["context"]
-
-    total_pages = len(images)
-
-    print()
-    print("=" * 60)
-    print("Translation Started")
-    print("=" * 60)
-    print()
-
-    # پردازش صفحات
-    for Pageindex, image_path in enumerate(images, start=1):
-
-        if Pageindex <= start_page:
-            continue
-
-        print(f"[{Pageindex}/{total_pages}] {image_path.name}")
-
-        # ---------------- OCR ----------------
-
-        ocr_text = ocr_page(image_path)
-
-        # ---------------- Translation ----------------
-
-        translation = process_translation(
-            ocr_text,
-            context
-        )
-
-        # ---------------- Save ----------------
-
-        save_json(
-            Pageindex,
-            ocr_text,
-            translation
-        )
-
-        save_ocr_markdown(
-            Pageindex,
-            ocr_text
-        )
-
-        save_translation_markdown(
-            Pageindex,
-            translation
-        )
-
-        save_bilingual_markdown(
-            Pageindex,
-            ocr_text,
-            translation
-        )
-
-        # ---------------- Context ----------------
-
-        context = extract_last_paragraph(
-            translation
-        )
-
-        save_checkpoint(
-            Pageindex,
-            context
-        )
-
-        logger.info(
-            f"Page {Pageindex} completed."
-        )
-
-    print()
-    print("=" * 60)
-    print("Translation Finished")
-    print("=" * 60)
-
-# =====================================================
-# Program Entry
-# =====================================================
+    if choice == "1":
+        if not images:
+            print_error("No images found. Cannot perform OCR.")
+            return
+        ocr_all_pages(images)
+    elif choice == "2":
+        if not OCR_FULL_FILE.exists():
+            print_error("OCR file not found. Please run OCR first.")
+            return
+        translate_pages()
+    else:
+        print_error("Invalid choice. Please enter 1 or 2.")
 
 if __name__ == "__main__":
-
     main()
-    
