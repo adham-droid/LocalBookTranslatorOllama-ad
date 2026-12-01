@@ -169,7 +169,9 @@ ollama pull translategemma:4b
 
 <<<<<<< HEAD
 ### 📁 ساختار پوشه‌ها
+=======
 #### گام پنجم: بارگذاری صفحات و انجام مرحله  OCR
+>>>>>>> e8d5f5438d947f3dcf5943a384fe69935adc1a92
 
 ```text
 LocalBookTranslatorOllama/
