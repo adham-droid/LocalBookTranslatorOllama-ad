@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+
+# Runtime data
+/input/*
+!/input/.gitkeep
+/output/*
+!/output/.gitkeep
+
+# Secrets and local configuration
+.env
+.env.*
+*.key
+secrets/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
