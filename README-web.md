@@ -1,10 +1,10 @@
-# 🌐 Book Translator AI — Web UI
+# Web UI documentation
 
-رابط کاربری وب برای پروژه Book Translator AI. منطق اصلی دست‌نخورده باقی می‌ماند؛
-همه‌چیز از `main.py` و `config.py` بازاستفاده می‌شود.
+راهنمای نصب، راه‌اندازی و استفاده از رابط وب اکنون در مستندات اصلی پروژه ادغام شده است:
 
-## نصب
+- [Installation](docs/INSTALLATION.md)
+- [User guide](docs/USER_GUIDE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)
 
-```bash
-# از ریشه پروژه اصلی
-pip install -r requirements-web.txt
+برای معرفی کلی پروژه به [README.md](README.md) مراجعه کنید.
