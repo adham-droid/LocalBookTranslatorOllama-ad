@@ -1,0 +1,114 @@
+/* =========================================================
+   Markdown Preview — LTR Default + RTL Auto
+   ========================================================= */
+
+.md-preview {
+  direction: ltr !important; /* اجبار به چپ‌چین بودن کل کانتینر */
+  text-align: left !important;
+  font-family: "Vazirmatn", system-ui, sans-serif;
+  line-height: 2;
+  color: var(--text);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* اگر پاراگرافی توسط جاوااسکریپت LTR تشخیص داده شد */
+.md-preview [dir="ltr"] {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+/* اگر پاراگرافی توسط جاوااسکریپت RTL تشخیص داده شد */
+.md-preview [dir="rtl"] {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* عناوین */
+.md-preview h1, .md-preview h2, .md-preview h3,
+.md-preview h4, .md-preview h5, .md-preview h6 {
+  margin: 1em 0 0.5em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.md-preview h1 { font-size: 1.6em; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.md-preview h2 { font-size: 1.35em; }
+.md-preview h3 { font-size: 1.15em; }
+
+/* پاراگراف‌ها */
+.md-preview p { margin: 0.6em 0; }
+
+/* لیست‌ها */
+.md-preview ul, .md-preview ol {
+  padding-inline-start: 1.6em;
+  padding-inline-end: 0;
+  margin: 0.6em 0;
+}
+.md-preview li { margin: 0.25em 0; }
+
+/* بلوک نقل‌قول */
+.md-preview blockquote {
+  margin: 0.8em 0;
+  padding: 8px 14px;
+  border-inline-start: 4px solid var(--primary);
+  background: var(--bg-soft);
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+}
+
+/* کد درون‌خطی و بلوک: همیشه LTR */
+.md-preview code,
+.md-preview pre {
+  direction: ltr;
+  text-align: left;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.md-preview code {
+  background: var(--bg-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+.md-preview pre {
+  background: #0b0f14;
+  color: #d4f2dc;
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.8em 0;
+  font-size: 0.88em;
+  line-height: 1.6;
+}
+.md-preview pre code { background: transparent; padding: 0; }
+
+/* جدول */
+.md-preview table {
+  border-collapse: collapse;
+  margin: 0.8em 0;
+  width: 100%;
+}
+.md-preview th, .md-preview td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: start;
+}
+.md-preview th { background: var(--bg-soft); font-weight: 700; }
+
+/* ==== KaTeX: LTR درونی، وسط‌چین ==== */
+.md-preview .katex { direction: ltr; unicode-bidi: isolate; }
+.md-preview .katex-display {
+  direction: ltr;
+  text-align: center;
+  margin: 0.8em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.md-preview .katex-error {
+  color: #cc0000;
+  background: rgba(204, 0, 0, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  direction: ltr;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}

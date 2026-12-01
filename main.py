@@ -391,19 +391,41 @@ def extract_last_paragraph(text):
 # Phase 1: OCR All Pages
 # =====================================================
 
+# =====================================================
+# Phase 1: OCR All Pages
+# =====================================================
+
 def ocr_all_pages(images):
-    """OCR تمام صفحات و ذخیره در یک فایل مارک‌داون یکپارچه"""
+    """OCR تمام صفحات و ذخیره در یک فایل مارک‌داون یکپارچه (با قابلیت ادامه)"""
     total = len(images)
     print(f"\nStarting OCR of {total} pages...\n")
 
-    # پاک کردن فایل قبلی
-    with open(OCR_FULL_FILE, "w", encoding="utf-8") as f:
-        pass
+    # پیدا کردن صفحاتی که قبلاً OCR شده‌اند
+    processed_pages = set()
+    if OCR_FULL_FILE.exists():
+        with open(OCR_FULL_FILE, "r", encoding="utf-8") as f:
+            content = f.read()
+        matches = re.findall(r"(?m)^# Page (\d+)", content)
+        for m in matches:
+            processed_pages.add(int(m))
+    
+    if processed_pages:
+        print(f"Found {len(processed_pages)} previously processed pages. Resuming...")
+    else:
+        # فقط اگر هیچ صفحه‌ای پردازش نشده بود، فایل را از اول می‌سازیم
+        with open(OCR_FULL_FILE, "w", encoding="utf-8") as f:
+            pass
 
     for idx, image_path in enumerate(images, start=1):
+        # اگر این صفحه قبلاً پردازش شده، از آن رد شو
+        if idx in processed_pages:
+            print(f"[{idx}/{total}] Skipping {image_path.name} (already processed).")
+            continue
+            
         print(f"[{idx}/{total}] OCRing {image_path.name}...")
         ocr_text = ocr_page(image_path)
 
+        # اضافه کردن به انتهای فایل
         with open(OCR_FULL_FILE, "a", encoding="utf-8") as f:
             f.write(f"# Page {idx}\n\n")
             f.write(ocr_text.strip())
@@ -413,7 +435,7 @@ def ocr_all_pages(images):
 
     print(f"\n✅ OCR completed. Output saved to: {OCR_FULL_FILE}")
     print("📝 Edit this file, then run the program again and choose Translate.")
-
+    
 # =====================================================
 # Phase 2: Extract Paragraphs from OCR File
 # =====================================================

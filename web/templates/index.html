@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block page_id %}index{% endblock %}
+{% block title %}داشبورد — {{ project_name }}{% endblock %}
+
+{% block content %}
+<section class="grid grid-2">
+  <!-- تنظیمات -->
+  <div class="card">
+    <h2 class="card-title">⚙️ تنظیمات فعلی</h2>
+    <dl class="kv">
+      <dt>عنوان کتاب</dt><dd>{{ book_title }}</dd>
+      <dt>زبان مبدأ</dt><dd>{{ source_language }}</dd>
+      <dt>زبان مقصد</dt><dd>{{ target_language }}</dd>
+      <dt>مدل OCR</dt><dd><code>{{ ocr_model }}</code></dd>
+      <dt>مدل ترجمه</dt><dd><code>{{ translate_model }}</code></dd>
+      <dt>مدل پشتیبان</dt><dd><code>{{ backup_model }}</code></dd>
+      <dt>DeepSeek API</dt>
+      <dd>
+        {% if deepseek_configured %}
+          <span class="badge badge-ok">تنظیم شده</span>
+        {% else %}
+          <span class="badge badge-warn">تنظیم نشده</span>
+        {% endif %}
+      </dd>
+    </dl>
+  </div>
+
+  <!-- آمار -->
+  <div class="card">
+    <h2 class="card-title">📊 آمار</h2>
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-value" id="stat-images">—</div>
+        <div class="stat-label">تصویر ورودی</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-ocr">—</div>
+        <div class="stat-label">صفحه OCR شده</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-trans">—</div>
+        <div class="stat-label">صفحه ترجمه شده</div>
+      </div>
+    </div>
+    <div id="checkpoint-info" class="checkpoint-info hidden"></div>
+  </div>
+</section>
+
+<!-- آپلود -->
+<section class="card">
+  <h2 class="card-title">📤 آپلود تصاویر</h2>
+  <div id="dropzone" class="dropzone">
+    <p>فایل‌ها را اینجا رها کنید یا کلیک کنید</p>
+    <input type="file" id="file-input" multiple accept="image/*" hidden />
+    <p class="hint">پسوندهای مجاز: png, jpg, jpeg, bmp, tif, tiff, webp — حداکثر ۲۰ مگابایت</p>
+  </div>
+  <div id="upload-result" class="upload-result"></div>
+</section>
+
+
+<!-- تبدیل PDF -->
+<section class="card">
+  <h2 class="card-title">📄 تبدیل PDF به تصویر</h2>
+  <p class="hint">یک فایل PDF آپلود کنید تا به صورت خودکار به تصاویر با کیفیت تقسیم شود و در پوشه input قرار گیرد.</p>
+  
+  <div class="actions" style="margin-top: 15px;">
+    <input type="file" id="pdf-input" accept=".pdf" hidden />
+    <button id="btn-select-pdf" class="btn btn-secondary">📂 انتخاب فایل PDF</button>
+    <button id="btn-start-pdf" class="btn btn-primary hidden">▶️ شروع تبدیل</button>
+  </div>
+  <div id="pdf-file-info" class="muted" style="margin-top: 10px;"></div>
+</section>
+
+
+<!-- عملیات -->
+<section class="card">
+  <h2 class="card-title">🚀 عملیات</h2>
+
+  <div class="actions">
+    <button id="btn-ocr" class="btn btn-primary">▶️ شروع OCR</button>
+    <a href="/ocr-editor" class="btn btn-secondary">✏️ ویرایش فایل OCR</a>
+    <button id="btn-stop" class="btn btn-danger hidden">⏹ توقف</button>
+  </div>
+
+  <div class="engine-picker">
+    <label>موتور ترجمه:</label>
+    <label class="radio"><input type="radio" name="engine" value="ollama" checked /> Ollama (محلی)</label>
+    <label class="radio {% if not deepseek_configured %}disabled{% endif %}">
+      <input type="radio" name="engine" value="deepseek" {% if not deepseek_configured %}disabled{% endif %} />
+      DeepSeek API {% if not deepseek_configured %}(کلید تنظیم نشده){% endif %}
+    </label>
+  </div>
+
+  <div class="actions">
+    <button id="btn-translate" class="btn btn-primary">🌐 شروع ترجمه</button>
+    <button id="btn-test-model" class="btn btn-secondary">🧪 تست مدل</button>
+    {% if deepseek_configured %}
+    <button id="btn-reset-checkpoint" class="btn btn-secondary">🗑 ریست Checkpoint</button>
+    {% endif %}
+  </div>
+
+  <div id="progress-wrap" class="progress-wrap hidden">
+    <div class="progress-header">
+      <span id="progress-message">آماده</span>
+      <span id="progress-percent">0%</span>
+    </div>
+    <div class="progress"><div id="progress-bar" class="bar"></div></div>
+  </div>
+
+  <details class="log-details">
+    <summary>📜 لاگ زنده مدل (برای دیباگ)</summary>
+    <pre id="live-log" class="live-log"></pre>
+  </details>
+</section>
+
+<!-- دانلودها -->
+<section class="card">
+  <h2 class="card-title">💾 دانلود خروجی‌ها</h2>
+  <div class="download-grid">
+    <a href="/api/download/{{ book_title | replace(' ', '_') }}.ocr.full.md" class="download-link" data-check-ocr>
+      📄 OCR کامل (Markdown)
+    </a>
+    <a href="/api/download/{{ book_title | replace(' ', '_') }}.translation.full.md" class="download-link" data-check-trans>
+      🌐 ترجمه کامل (Markdown)
+    </a>
+    <a href="/api/download/checkpoint_translate.json" class="download-link">
+      📌 Checkpoint
+    </a>
+    <a href="/api/bilingual" class="download-link">
+      📚 نسخه دوزبانه
+    </a>
+  </div>
+</section>
+{% endblock %}

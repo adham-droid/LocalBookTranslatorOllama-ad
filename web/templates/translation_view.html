@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block page_id %}view{% endblock %}
+{% block title %}مشاهده ترجمه — {{ project_name }}{% endblock %}
+
+{% block content %}
+<section class="card">
+<div class="view-header">
+  <h2 class="card-title">📖 مقایسه صفحه‌به‌صفحه</h2>
+  <div class="actions">
+    <button id="btn-fix-math-trans" class="btn btn-secondary" type="button">🔧 اصلاح فرمول‌ها</button>
+    <a href="/api/bilingual" class="btn btn-secondary">📚 دانلود نسخه دوزبانه</a>
+  </div>
+</div>
+
+  <div class="view-controls">
+    <button id="prev-page" class="btn btn-secondary" disabled>← قبلی</button>
+    <select id="page-select" class="page-select"></select>
+    <button id="next-page" class="btn btn-secondary" disabled>بعدی →</button>
+    <span id="page-status" class="badge"></span>
+  </div>
+
+    <div class="compare-grid">
+    <div class="compare-col">
+      <div class="compare-header">متن اصلی (OCR)</div>
+      <!-- تگ pre به div با کلاس md-preview تغییر کرد -->
+      <div id="original-text" class="compare-body md-preview" dir="ltr"></div>
+    </div>
+    <div class="compare-col">
+      <div class="compare-header">ترجمه فارسی</div>
+      <!-- تگ pre به div با کلاس md-preview تغییر کرد -->
+      <div id="translated-text" class="compare-body md-preview" dir="rtl"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

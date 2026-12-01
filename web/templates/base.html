@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ project_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" href="/static/favicon.ico" />
+  <!-- Vendor: markdown-it + KaTeX -->
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="/static/md-preview.css" />
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">📚</span>
+      <span class="name">{{ project_name }}</span>
+      <span class="version">v{{ version }}</span>
+    </div>
+
+	<nav class="nav">
+	  <a href="/" class="nav-link" data-nav="index">داشبورد</a>
+	  <a href="/ocr-editor" class="nav-link" data-nav="ocr">ویرایش OCR</a>
+	  <a href="/translation-view" class="nav-link" data-nav="view">مشاهده ترجمه</a>
+	  <a href="/book-builder" class="nav-link" data-nav="book_builder">📚 ساخت کتاب</a>
+	  <a href="/config-editor" class="nav-link" data-nav="config">⚙️ تنظیمات</a>
+	</nav>
+
+    <div class="topbar-right">
+      <span id="ollama-status" class="status-pill status-unknown" title="وضعیت Ollama">
+        <span class="dot"></span>
+        <span class="label">…</span>
+      </span>
+      <button id="theme-toggle" class="icon-btn" title="تغییر تم">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+	<script src="/static/vendor/markdown-it/markdown-it.min.js"></script>
+	<script src="/static/vendor/katex/katex.min.js"></script>
+	<script src="/static/vendor/katex/contrib/auto-render.min.js"></script>
+	<script src="/static/md-preview.js"></script>
+	<script src="/static/app.js"></script>
+    <script src="/static/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

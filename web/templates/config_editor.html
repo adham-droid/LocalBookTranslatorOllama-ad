@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block page_id %}config{% endblock %}
+{% block title %}تنظیمات — {{ project_name }}{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="editor-header">
+    <h2 class="card-title">⚙️ ویرایش تنظیمات (config.py)</h2>
+    <div class="actions">
+      <button id="btn-reset-form" class="btn btn-secondary" type="button">↩️ بازگردانی</button>
+      <button id="btn-save-config" class="btn btn-primary" type="button">💾 ذخیره</button>
+    </div>
+  </div>
+
+  <div id="config-warning" class="alert alert-warn hidden"></div>
+
+  <form id="config-form" autocomplete="off">
+    <div class="form-grid">
+      <label for="f-book-title">عنوان کتاب</label>
+      <input id="f-book-title" name="book_title" type="text" />
+
+      <label for="f-book-topic">موضوع کتاب</label>
+      <textarea id="f-book-topic" name="book_topic" rows="4"></textarea>
+
+      <label for="f-source-lang">زبان مبدأ</label>
+      <input id="f-source-lang" name="source_language" type="text" />
+
+      <label for="f-target-lang">زبان مقصد</label>
+      <input id="f-target-lang" name="target_language" type="text" />
+
+      <label for="f-ocr-model">مدل OCR</label>
+      <input id="f-ocr-model" name="ocr_model" type="text" />
+
+      <label for="f-translate-model">مدل ترجمه</label>
+      <input id="f-translate-model" name="translate_model" type="text" />
+
+      <label for="f-backup-model">مدل پشتیبان</label>
+      <input id="f-backup-model" name="backup_model" type="text" />
+
+      <label for="f-deepseek-key">کلید DeepSeek API</label>
+      <div class="input-with-toggle">
+        <input id="f-deepseek-key" name="deepseek_api_key" type="password" placeholder="برای تغییر، مقدار جدید وارد کنید. خالی = بدون تغییر" />
+        <button type="button" id="btn-toggle-key" class="icon-btn" title="نمایش/مخفی">👁</button>
+      </div>
+    </div>
+
+    <p class="hint">پس از ذخیره، تنظیمات به‌صورت خودکار در سرور بارگذاری مجدد می‌شوند و صفحه داشبورد به‌روز خواهد شد.</p>
+  </form>
+</section>
+
+<section class="card">
+  <h2 class="card-title">📄 ویرایش خام فایل config.py</h2>
+  <p class="hint">برای تغییرات پیشرفته. محتوا قبل از ذخیره از نظر نحوی اعتبارسنجی می‌شود.</p>
+  <textarea id="config-raw" class="editor" spellcheck="false"></textarea>
+  <div class="actions" style="margin-top:12px;">
+    <button id="btn-raw-reload" class="btn btn-secondary" type="button">🔄 بازخوانی</button>
+    <button id="btn-raw-save" class="btn btn-primary" type="button">💾 ذخیره فایل خام</button>
+  </div>
+</section>
+{% endblock %}

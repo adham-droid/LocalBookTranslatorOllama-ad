@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block page_id %}ocr{% endblock %}
+{% block title %}ویرایش OCR — {{ project_name }}{% endblock %}
+
+{% block content %}
+<section class="card" style="height: calc(100vh - 100px); display: flex; flex-direction: column;">
+  <div class="editor-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <h2 class="card-title" style="margin: 0;">✏️ ویرایش OCR</h2>
+        <!-- دکمه‌های تغییر حالت -->
+        <button id="tab-text" class="btn btn-primary">متن مارک‌داون</button>
+        <button id="tab-visual" class="btn btn-secondary">نمایش بصری (تصویر)</button>
+    </div>
+    <div class="actions" style="margin: 0;">
+      <button id="btn-fix-math" class="btn btn-secondary" type="button">🔧 اصلاح فرمول‌ها</button>
+      <button id="btn-reload" class="btn btn-secondary">🔄 بازخوانی</button>
+      <button id="btn-save" class="btn btn-primary">💾 ذخیره متن</button>
+    </div>
+  </div>
+
+  <div id="empty-warning" class="alert alert-warn hidden"></div>
+
+  <!-- حالت 1: ویرایش متن -->
+  <div id="view-text" class="editor-split" style="flex: 1; min-height: 0;">
+    <textarea id="ocr-textarea" class="editor" dir="ltr" spellcheck="false" placeholder="در حال بارگذاری..."></textarea>
+    <div id="ocr-preview" class="editor-preview md-preview"></div>
+  </div>
+
+  <!-- حالت 2: نمایش بصری (از همان کدهای structured_editor استفاده می‌کنیم) -->
+  <div id="view-visual" class="editor-split hidden" style="flex: 1; min-height: 0; display: flex; gap: 16px;">
+    <div class="compare-col" style="flex: 1; display: flex; flex-direction: column; background: #222; border-radius: 8px; overflow: hidden;">
+      <div class="compare-header" style="background: #333; color: #fff; display: flex; justify-content: space-between;">
+        <span>پیش‌نمایش تصویر</span>
+        <span style="display: flex; gap: 6px;">
+            <button id="v-prev" class="icon-btn" style="background:#444;color:#fff;" disabled>◀</button>
+            <span id="v-page-num" style="line-height: 28px; color: #aaa;">-</span>
+            <button id="v-next" class="icon-btn" style="background:#444;color:#fff;" disabled>▶</button>
+        </span>
+      </div>
+      <div id="image-container" style="flex: 1; position: relative; overflow: auto; text-align: center; padding: 20px;">
+        <div style="position: relative; display: inline-block; margin: 0 auto;">
+            <img id="main-image" src="" alt="Page Image" style="max-width: 100%; height: auto; display: block;">
+            <div id="bbox-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="compare-col" style="flex: 1; display: flex; flex-direction: column; background: var(--bg-elev); border-radius: 8px; border: 1px solid var(--border); overflow: hidden;">
+      <div class="compare-header">المان‌های استخراج‌شده</div>
+      <div id="elements-list" style="flex: 1; overflow-y: auto; padding: 12px;"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

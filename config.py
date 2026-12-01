@@ -24,14 +24,11 @@ VERSION = "2.2"
 # Book Information
 # =====================================================
 
-BOOK_TITLE = "Your Book Title"
+BOOK_TITLE = "Your Book Name"
 
-BOOK_TOPIC = """
+BOOK_TOPIC = """Your book subject"""
 
-Your Book Topic
-"""
-
-SOURCE_LANGUAGE = "English "
+SOURCE_LANGUAGE = "English"
 
 TARGET_LANGUAGE = "Persian" 
 
@@ -101,7 +98,7 @@ OCR_MODEL =  "deepseek-ocr:3b"  #"glm-ocr:latest"  "deepseek-ocr:latest"
 
 TRANSLATE_MODEL = "gemma4Translate:latest" #"translategemma:4b "   "Gemma4:26b" #"gpt-oss:20B"
 
-BACKUP_MODEL ="translategemma:4b " #Gemma4:latest " #"translategemma:4b " 
+BACKUP_MODEL ="translategemma:4b" #Gemma4:latest " #"translategemma:4b " 
 
 # =====================================================
 # Retry
@@ -178,6 +175,16 @@ DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
 DEEPSEEK_MODEL = "deepseek-v4-pro"  # یا "deepseek-reasoner" برای مدل استدلالی
 DEEPSEEK_MAX_TOKENS = 8000
 DEEPSEEK_TEMPERATURE = 0.3
+
+
+# =====================================================
+# PDF to Image Configuration
+# =====================================================
+
+PDF_DPI = 600
+PDF_IMAGE_FORMAT = "png"   # png | jpg | webp
+PDF_PAGE_PREFIX = "page_"
+PDF_OVERWRITE = False
 
 
 
