@@ -15,3 +15,7 @@ First offline CI run 48144198412: Python 3.13 passed; 3.10 failed during hosted 
 ## Phase 5C
 
 Both Windows local-wheel installation jobs passed (48144862510), but the supply-chain audit identified advisory matches for 12 of 89 files (48144862618). See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md). Separate replacement-candidate workflow must pass before changing the supported offline bundle. Release remains blocked.
+
+## Phase 5D
+
+See [PREVIEW_READINESS.md](PREVIEW_READINESS.md). The exact Python 3.13 preview candidate is pinned; automated license evidence is collected but requires manual review. Python 3.10 remains blocked by a reported Pillow advisory. Release remains blocked.

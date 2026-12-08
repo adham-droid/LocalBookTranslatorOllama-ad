@@ -19,3 +19,7 @@ Candidate requirements are separate from the current runtime pin file. Candidate
 The replacement workflow uses connected maintainer CI to download wheels from PyPI into a fresh directory, checks exact file provenance and OSV before installation, resolves offline, generates hash locks, installs only hash-locked local files and tests the app for Python 3.10/3.13. Reports only are uploaded. Neither candidate wheels nor binaries are published. Existing pinned requirements and wheel bundles are unchanged in this step; they are known to require remediation and must not be used as approved release bundles.
 
 After a successful candidate validation, select exact verified versions, review licenses and corresponding source, replace old wheel sets (including the legacy requests_offline folder), repeat offline audit and real Windows air-gap testing, and only then publish. Historical distribution obligations remain. No automatic download is added to the application.
+
+## Phase 5D
+
+Windows Python 3.13 passed the replacement audit and all 66 tests with 31 resolved packages; Python 3.10 failed on Pillow 12.3.0. Freeze the successful 3.13 package versions as the preview candidate, re-audit exact wheels and collect selected-wheel license evidence. See [PREVIEW_READINESS.md](PREVIEW_READINESS.md). No waiver or release approval.

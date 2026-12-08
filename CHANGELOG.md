@@ -112,3 +112,8 @@
 
 - Record successful general and Windows offline checks; record 12 inherited wheel files with advisory matches, not a count of unique vulnerabilities.
 - Introduce isolated replacement-candidate requirements and Windows CI for PyPI provenance/advisory verification before local hash-locked installation and regression. Candidate evidence only; no release bundle published. Existing offline runtime pins and wheel files retained pending validated replacements. No new runtime network access.
+
+## Phase 5D — 2026-12-08
+
+- Record Python 3.13 replacement candidate success (31 wheels, 66 tests) and Python 3.10 Pillow advisory failure in run 48146652730.
+- Freeze exact tested 3.13 versions for preview, rerun provenance/advisory/lock/test workflow, collect selected-wheel notice and license evidence with hash linkage and two regression tests. No release tag, installer or distribution clearance. Keep legacy dependency pins and files unchanged pending approved replacement.
