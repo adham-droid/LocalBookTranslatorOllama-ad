@@ -13,3 +13,10 @@
 - Preserve successfully converted PDFs in input/originals; reject duplicate uploads and invalid file headers/images. Bound application-level upload reads.
 - Prevent failed structured translation pages from advancing checkpoint; propagate persistence errors; atomic checkpoint and final output writes; cooperative page-boundary cancellation in the main translation job.
 - No new release. Existing shared workspaces, OCR overwrite behavior, full content-hash checkpoint validation, complete upload resource limits and full license audit remain open. No real model or Windows tests yet.
+
+## Phase 1B — 2026-12-08
+
+- Add opt-in named local workspaces using BOOK_TRANSLATOR_WORKSPACE; retain existing root-level data by default. Separate local settings, input, output and logs.
+- Bind structured translation checkpoints to a fingerprint of source records and translation settings. Reset legacy/incompatible checkpoints; preserve page-oriented markers for the translation viewer.
+- Stage web OCR output before publishing; archive old structured files, assets and incompatible output/checkpoints rather than deleting them. Unify alternate OCR and Book Builder routes with the primary background tasks; block selected edits during running tasks.
+- Add five regression tests for workspace paths, fingerprints and OCR publication/rollback. No model or Windows installation test performed. Named workspace selection is launch-time only; no multi-process locking or crash-atomic multi-file commit yet.

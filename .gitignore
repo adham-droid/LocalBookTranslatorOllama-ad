@@ -28,3 +28,6 @@ Thumbs.db
 # Local non-executable settings
 /settings.local.json
 /.settings.local.json.*
+
+# Named local workspaces (never commit user books)
+/projects/

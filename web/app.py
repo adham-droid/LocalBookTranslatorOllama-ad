@@ -235,41 +235,52 @@ async def _bg_run_ocr():
     manager.cancel_requested = False
     manager.task_type = "ocr"
     manager.history = []
-    
-    store = StructuredStore(OUTPUT_DIR)
-    OCR_FULL_FILE.write_text("", encoding="utf-8") # پاک کردن فایل قبلی
-
+    import tempfile
+    from ocr_publish import publish_ocr
     try:
         images = _list_images()
         total = len(images)
-        
-        for idx, img_path in enumerate(images, start=1):
-            if manager.cancel_requested: break
-            
-            await manager.broadcast({
-                "type": "progress", "page": idx, "total": total,
-                "message": f"OCR و استخراج: {img_path.name}", "percent": round(idx / total * 100, 1)
-            })
-
-            # استفاده از موتور Grounding به جای OCR ساده
-            page = None
-            async for ev in _stream_blocking(extract_page, img_path, store, idx, core.OCR_MODEL):
-                if ev["type"] == "result": page = ev["text"]
-                elif ev["type"] == "error": await manager.broadcast(ev)
-                else: await manager.broadcast(ev)
-            
-            if page:
-                # تولید همزمان فایل مارک‌داون سنتی برای اینکه ویرایشگر متنی هم کار کند
-                md_content = compose_page_to_markdown(page)
-                with open(OCR_FULL_FILE, "a", encoding="utf-8") as f:
-                    f.write(f"# Page {idx}\n\n{md_content}\n\n")
-
+        if not total:
+            raise RuntimeError("هیچ تصویری برای OCR وجود ندارد.")
+        with tempfile.TemporaryDirectory(prefix=".ocr-stage-", dir=OUTPUT_DIR) as folder:
+            stage = Path(folder)
+            store = StructuredStore(stage)
+            markdown = []
+            for idx, img_path in enumerate(images, start=1):
+                if manager.cancel_requested:
+                    raise RuntimeError("توسط کاربر متوقف شد.")
+                await manager.broadcast({
+                    "type": "progress", "page": idx, "total": total,
+                    "message": f"OCR و استخراج: {img_path.name}", "percent": round(idx / total * 100, 1)
+                })
+                page = None
+                async for ev in _stream_blocking(extract_page, img_path, store, idx, core.OCR_MODEL):
+                    if ev["type"] == "result":
+                        page = ev["text"]
+                    elif ev["type"] == "error":
+                        raise RuntimeError(ev.get("message", "OCR failed"))
+                    else:
+                        await manager.broadcast(ev)
+                if page is None:
+                    raise RuntimeError(f"OCR ناموفق: {img_path.name}")
+                for el in page.elements:
+                    if el.asset_path:
+                        el.asset_path = str(OUTPUT_DIR / "assets" / Path(el.asset_path).name)
+                store.save_page(page)
+                markdown.append(f"# Page {idx}\n\n{compose_page_to_markdown(page)}\n\n")
+            if manager.cancel_requested:
+                raise RuntimeError("توسط کاربر متوقف شد.")
+            publish_ocr(stage, OUTPUT_DIR, OCR_FULL_FILE, "".join(markdown),
+                        [TRANSLATION_FULL_FILE, BILINGUAL_MARKDOWN_FILE,
+                         OUTPUT_DIR / "final_book.md", OUTPUT_DIR / "checkpoint_agent.json",
+                         CHECKPOINT_TRANSLATE_FILE])
         await manager.broadcast({"type": "done", "output": str(OCR_FULL_FILE)})
     except Exception as e:
         await manager.broadcast({"type": "error", "message": str(e)})
     finally:
         manager.is_running = False
-        
+        manager.task_type = None
+
 async def _bg_run_pdf_convert():
     manager.is_running = True
     manager.cancel_requested = False
@@ -350,8 +361,7 @@ async def _bg_run_translate(use_api: bool):
             try:
                 res = agent.run(progress_callback=progress_cb, use_api=use_api, cancelled=lambda: manager.cancel_requested)
                 # کپی کردن خروجی به فایل ترجمه اصلی برای سازگاری با UIهای قبلی
-                import shutil
-                shutil.copy(res, TRANSLATION_FULL_FILE)
+                atomic_text(TRANSLATION_FULL_FILE, res.read_text(encoding='utf-8'))
                 q.put({"type": "done", "output": str(TRANSLATION_FULL_FILE)})
             except Exception as e:
                 q.put({"type": "error", "message": str(e)})
@@ -574,6 +584,8 @@ async def api_upload(files: list[UploadFile] = File(...)):
 
 @app.post("/api/fix-math")
 async def api_fix_math(payload: dict = None):
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
     payload = payload or {}
     targets = payload.get("targets", ["ocr", "translation"])
     targets_map = {"ocr": OCR_FULL_FILE, "translation": TRANSLATION_FULL_FILE}
@@ -587,7 +599,7 @@ async def api_fix_math(payload: dict = None):
             content = path.read_text(encoding="utf-8")
             fixed = _fix_all_math(content)
             if content != fixed:
-                path.write_text(fixed, encoding="utf-8")
+                atomic_text(path, fixed)
                 results.append({"target": key, "status": "fixed", "file": path.name})
             else:
                 results.append({"target": key, "status": "unchanged", "file": path.name})
@@ -603,7 +615,12 @@ async def api_get_ocr_file():
 
 @app.post("/api/ocr-file")
 async def api_save_ocr_file(payload: dict):
-    OCR_FULL_FILE.write_text(payload.get("content", ""), encoding="utf-8")
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    content = payload.get("content")
+    if not isinstance(content, str):
+        raise HTTPException(400, "متن نامعتبر است.")
+    atomic_text(OCR_FULL_FILE, content)
     return {"ok": True}
 
 @app.get("/api/translation")
@@ -648,7 +665,10 @@ async def api_download(name: str):
 
 @app.post("/api/checkpoint/reset")
 async def api_reset_checkpoint():
-    if CHECKPOINT_TRANSLATE_FILE.exists(): CHECKPOINT_TRANSLATE_FILE.unlink()
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    CHECKPOINT_TRANSLATE_FILE.unlink(missing_ok=True)
+    (OUTPUT_DIR / "checkpoint_agent.json").unlink(missing_ok=True)
     return {"ok": True}
 
 @app.post("/api/test-model")
@@ -679,48 +699,7 @@ async def structured_editor_page(request: Request):
 
 @app.get("/api/grounding/stream")
 async def api_grounding_stream():
-    """اجرای فرآیند استخراج ساختاریافته (Grounding) به صورت زنده"""
-    async def gen():
-        if not core.check_ollama():
-            yield sse_event({"type": "error", "message": "Ollama در دسترس نیست."})
-            return
-
-        # استفاده از سیستم مدیریت تسک به جای op_lock
-        if manager.is_running:
-            yield sse_event({"type": "error", "message": "یک عملیات دیگر در حال اجراست. لطفاً صبر کنید."})
-            return
-
-        manager.is_running = True
-        manager.task_type = "grounding"
-        
-        images = _list_images()
-        store = StructuredStore(OUTPUT_DIR)
-        total = len(images)
-        
-        try:
-            for idx, img_path in enumerate(images, start=1):
-                yield sse_event({
-                    "type": "progress", "page": idx, "total": total,
-                    "message": f"استخراج ساختاریافته: {img_path.name}", "percent": round(idx/total*100, 1)
-                })
-                
-                # اجرای استخراج در ترد جداگانه تا UI هنگ نکند
-                # idx به عنوان شماره صفحه پاس داده می‌شود
-                async for ev in _stream_blocking(extract_page, img_path, store, idx, core.OCR_MODEL):
-                    if ev["type"] == "chunk":
-                        yield sse_event(ev)
-                    elif ev["type"] == "error":
-                        yield sse_event(ev)
-                        
-            yield sse_event({"type": "done", "output": "استخراج تمام صفحات به پایان رسید."})
-        except Exception as e:
-            yield sse_event({"type": "error", "message": str(e)})
-        finally:
-            manager.is_running = False
-            manager.task_type = None
-
-    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
-
+    return await api_ocr_stream()
 
 @app.get("/api/structured/pages")
 async def api_structured_pages():
@@ -742,6 +721,8 @@ async def api_get_structured_page(n: int):
 @app.put("/api/structured/page/{n}")
 async def api_update_structured_page(n: int, payload: dict):
     """ذخیره تغییرات دستی روی یک صفحه"""
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
     store = StructuredStore(OUTPUT_DIR)
     try:
         # اعتبارسنجی با Pydantic
@@ -790,54 +771,8 @@ async def api_get_asset(filename: str):
 
 @app.get("/api/book-builder/stream")
 async def api_book_builder_stream():
-    async def gen():
-        if manager.is_running:
-            yield sse_event({"type": "error", "message": "یک عملیات دیگر در حال اجراست."})
-            return
+    return await api_translate_stream(engine="ollama")
 
-        manager.is_running = True
-        manager.task_type = "book_builder"
-        
-        store = StructuredStore(OUTPUT_DIR)
-        checkpoint_file = OUTPUT_DIR / "checkpoint_agent.json"
-        agent = BookBuilderAgent(store, OUTPUT_DIR, checkpoint_file)
-        
-        # چون agent به صورت blocking کار می‌کند، آن را در یک thread اجرا می‌کنیم
-        # و برای دریافت پیشرفت از یک Queue ساده استفاده می‌کنیم
-        import queue
-        import threading
-        
-        q = queue.Queue()
-        
-        def progress_cb(page, total, msg):
-            q.put({"type": "progress", "page": page, "total": total, "message": msg, "percent": round(page/total*100, 1) if total > 0 else 0})
-            
-        def run_agent():
-            try:
-                res = agent.run(progress_callback=progress_cb, cancelled=lambda: manager.cancel_requested)
-                q.put({"type": "done", "output": str(res)})
-            except Exception as e:
-                q.put({"type": "error", "message": str(e)})
-            finally:
-                q.put(None) # پایان
-
-        thread = threading.Thread(target=run_agent)
-        thread.start()
-        
-        try:
-            while True:
-                try:
-                    ev = await asyncio.to_thread(q.get, True, 1.0)
-                    if ev is None:
-                        break
-                    yield sse_event(ev)
-                except queue.Empty:
-                    yield ": keep-alive\n\n"
-        finally:
-            manager.is_running = False
-            manager.task_type = None
-
-    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 @app.get("/book-builder", response_class=HTMLResponse)
 async def book_builder_page(request: Request):
     return templates.TemplateResponse(

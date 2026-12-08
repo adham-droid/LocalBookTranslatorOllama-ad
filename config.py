@@ -9,6 +9,7 @@ Configuration File
 import re
 import os
 from local_settings import load_settings
+from workspace import workspace_root
 
 def safe_filename(name):
     return re.sub(r'[\\/*?:"<>|]', "_", name).strip()
@@ -40,16 +41,19 @@ TARGET_LANGUAGE = "Persian"
 # =====================================================
 
 BASE_DIR = Path(__file__).parent
-SETTINGS_PATH = BASE_DIR / 'settings.local.json'
+WORKSPACE_ID = os.environ.get('BOOK_TRANSLATOR_WORKSPACE', '')
+WORKSPACE_DIR = workspace_root(BASE_DIR, WORKSPACE_ID)
+WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
+SETTINGS_PATH = WORKSPACE_DIR / 'settings.local.json'
 _local = load_settings(SETTINGS_PATH)
 BOOK_TITLE = _local.get('book_title', BOOK_TITLE)
 BOOK_TOPIC = _local.get('book_topic', BOOK_TOPIC)
 SOURCE_LANGUAGE = _local.get('source_language', SOURCE_LANGUAGE)
 TARGET_LANGUAGE = _local.get('target_language', TARGET_LANGUAGE)
 
-INPUT_DIR = BASE_DIR / "input"
+INPUT_DIR = WORKSPACE_DIR / "input"
 
-OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR = WORKSPACE_DIR / "output"
 
 LOG_DIR = OUTPUT_DIR / "logs"
 

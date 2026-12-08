@@ -6,6 +6,9 @@ import json
 import logging
 from pathlib import Path
 from local_settings import atomic_text
+from workspace import document_fingerprint
+import config as settings
+from prompts import TRANSLATION_PROMPT
 from grounding.structured_store import StructuredStore
 from grounding.schema import Page
 from .translator import translate_page_elements
@@ -24,7 +27,9 @@ class BookBuilderAgent:
         if self.checkpoint_file.exists():
             try:
                 with open(self.checkpoint_file, "r", encoding="utf-8") as f:
-                    return json.load(f)
+                    value = json.load(f)
+                    if isinstance(value, dict):
+                        return value
             except Exception:
                 pass
         return {"last_page": 0, "context": ""}
@@ -38,13 +43,40 @@ class BookBuilderAgent:
             raise ValueError("هیچ صفحه ساختاریافته‌ای پیدا نشد.")
             
         total = len(pages_list)
+        options = {
+            "engine": "deepseek" if use_api else "ollama",
+            "model": settings.DEEPSEEK_MODEL if use_api else settings.TRANSLATE_MODEL,
+            "backup": settings.BACKUP_MODEL,
+            "source_language": settings.SOURCE_LANGUAGE,
+            "target_language": settings.TARGET_LANGUAGE,
+            "book_title": settings.BOOK_TITLE,
+            "book_topic": settings.BOOK_TOPIC,
+            "prompt": TRANSLATION_PROMPT,
+            "temperature": settings.TEMPERATURE,
+            "remote_temperature": settings.DEEPSEEK_TEMPERATURE,
+            "top_p": settings.TOP_P,
+            "top_k": settings.TOP_K,
+            "repeat_penalty": settings.REPEAT_PENALTY,
+            "num_predict": settings.NUM_PREDICT,
+            "remote_max_tokens": settings.DEEPSEEK_MAX_TOKENS,
+            "context": settings.USE_CONTEXT,
+        }
+        identity = document_fingerprint(self.store, pages_list, options)
+        if self.checkpoint.get("identity") != identity:
+            self.checkpoint = {"identity": identity, "last_page": 0, "context": ""}
+            self._save_checkpoint()
         start_page_idx = 0
         
         # پیدا کردن ایندکس صفحه‌ای که باید از آن شروع کنیم
         last_done = self.checkpoint.get("last_page", 0)
+        if type(last_done) is not int:
+            last_done = 0
         if last_done > 0 and last_done in pages_list:
             start_page_idx = pages_list.index(last_done) + 1
             context = self.checkpoint.get("context", "")
+            if not isinstance(context, str):
+                start_page_idx = 0
+                context = ""
         else:
             context = ""
 
@@ -79,14 +111,14 @@ class BookBuilderAgent:
         if cancelled():
             raise RuntimeError('Translation cancelled')
         final_md = []
-        final_md.append(f"# {self.store.load_page(pages_list[0]).image_filename}\n") # عنوان موقت
+        final_md.append(f"# {settings.BOOK_TITLE}\n")
         
         for page_num in pages_list:
             page = self.store.load_page(page_num)
             if not page or any(el.status == "failed" for el in page.elements):
                 self.checkpoint_file.unlink(missing_ok=True)
                 raise RuntimeError(f"Page {page_num} incomplete; restart translation")
-            final_md.append(f"<!-- Page {page_num} -->")
+            final_md.append(f"# Page {page_num}\n")
             final_md.append(compose_page_to_markdown(page))
             final_md.append("\n---\n")
             
