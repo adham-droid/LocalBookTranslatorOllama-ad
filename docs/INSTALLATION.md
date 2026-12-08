@@ -14,8 +14,8 @@ The model memory requirement is determined by the selected models, their quantiz
 ## 2. Clone the repository
 
 ```bash
-git clone https://github.com/salehmohaghegh-glitch/LocalBookTranslatorOllama.git
-cd LocalBookTranslatorOllama
+git clone https://github.com/adham-droid/LocalBookTranslatorOllama-ad.git
+cd LocalBookTranslatorOllama-ad
 ```
 
 ## 3. Install Python dependencies
@@ -77,7 +77,7 @@ Before processing a book, review these values in `config.py`:
 - `OCR_MODEL`, `TRANSLATE_MODEL` and `BACKUP_MODEL`.
 - `PDF_DPI` and `PDF_IMAGE_FORMAT`.
 
-The application currently defines a DeepSeek API configuration as an optional translation route. Leave its placeholder key unchanged if you do not use that service. Never commit a real API key.
+The application currently defines a DeepSeek API configuration as an optional translation route. Cloud is disabled by default. Only explicit BOOK_TRANSLATOR_ENABLE_CLOUD=1 and DEEPSEEK_API_KEY enable the optional route. Never commit a real API key.
 
 ## 6. Start the Web UI
 
@@ -85,7 +85,7 @@ The application currently defines a DeepSeek API configuration as an optional tr
 
 Double-click `start.bat`, or run it from Command Prompt.
 
-The script checks Python, installs the Web UI requirements if its basic import check fails, opens the browser after a short delay and starts the server.
+The script prefers the local .venv, checks dependencies, and starts the server. It never installs dependencies automatically; open the printed loopback URL manually.
 
 ### Linux / macOS
 
@@ -153,3 +153,7 @@ Confirm PyMuPDF is installed and the PDF is not encrypted. High DPI conversion c
 ### Upload rejected
 
 The image upload endpoint accepts PNG, JPG/JPEG, BMP, TIFF and WebP files up to 20 MB each. Convert unsupported formats before upload.
+
+## Offline bundle verification
+
+See [RELEASE_VALIDATION.md](RELEASE_VALIDATION.md). The inherited wheels are not yet cleared for release. Separate Windows CI verifies local resolution and hash-locked installation; it is not an air-gap certification.

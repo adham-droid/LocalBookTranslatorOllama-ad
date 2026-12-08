@@ -9,3 +9,7 @@
 - Keep existing offline wheel files unchanged pending a tested replacement plan. Do not distribute new installers or wheel bundles before compliance gates pass.
 
 Run `python scripts/inspect_wheels.py "requirements offline"` locally to inspect archive metadata without installing or executing wheels. Verify reported declarations against original upstream sources. See COMPLIANCE.md.
+
+## Phase 5A validation
+
+Windows offline bundle CI inventories candidate wheel SHA-256, metadata, declared licenses and dependencies; resolves only local wheels; generates environment-specific hash locks; installs with --require-hashes; and runs regression tests. Audit artifacts contain evidence only. Success establishes local resolution, not upstream hash provenance or full license/security clearance.

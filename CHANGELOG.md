@@ -97,3 +97,8 @@
 
 - Display structured checkpoint completion rather than obsolete CLI checkpoint. Reset is available for local mode and HTTP failures are surfaced. Keep progress bounded and based on completed page count, including noncontiguous source page numbers.
 - Model test runs under job manager, off the event loop, and rejects empty/failed responses. Stop remains a cooperative request; do not report completion prematurely. Restore PDF conversion controls, report stream errors and use safe text for upload errors. Add two model-test integration tests. Browser interaction and real-model checks remain pending.
+
+## Phase 5A — 2026-12-08
+
+- Add Windows local-wheel validation for both supported Python versions, wheel metadata/hash inventory, local-only resolution, generated per-environment hash locks, hash-verified installation and regression checks. Retain reports only.
+- Add three synthetic lock tests and update installation guide to match offline launcher and fork. No wheel replacement, new binary, or claim of security/license clearance. CI, independent upstream verification, vulnerability remediation, full SBOM and disconnected machine acceptance remain pending.

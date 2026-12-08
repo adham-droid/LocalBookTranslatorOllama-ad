@@ -1,0 +1,69 @@
+name: Windows offline bundle validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'requirements offline/**'
+      - 'requirements-web.txt'
+      - 'scripts/offline_lock.py'
+      - 'scripts/inspect_wheels.py'
+      - 'install_offline.bat'
+      - '.github/workflows/offline-validation.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: '3.10'
+            wheel: py310
+          - python: '3.13'
+            wheel: py313
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+      PIP_NO_INDEX: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Inventory local wheels before resolution
+        shell: pwsh
+        run: python scripts/offline_lock.py "requirements offline/${{ matrix.wheel }}" audit
+      - name: Resolve from local wheel directory only
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --only-binary=:all: --find-links "requirements offline/${{ matrix.wheel }}" --ignore-installed --dry-run --report audit/resolution.json -r requirements-web.txt
+      - name: Generate per-environment hash lock
+        run: python scripts/offline_lock.py "requirements offline/${{ matrix.wheel }}" audit --report audit/resolution.json
+      - name: Install only hash-locked wheels
+        shell: pwsh
+        run: |
+          .venv/Scripts/python.exe -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --only-binary=:all: --find-links "requirements offline/${{ matrix.wheel }}" --require-hashes -r audit/requirements.lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip inspect --local > audit/installed.json
+      - name: Smoke and regression checks with resolved local dependencies
+        shell: pwsh
+        run: |
+          .venv/Scripts/python.exe -c "from web.app import app; assert app.title"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m unittest discover -s integration_tests -v
+      - name: Retain audit evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-wheel-audit-${{ matrix.wheel }}
+          path: audit/
+          if-no-files-found: warn
+          retention-days: 30
