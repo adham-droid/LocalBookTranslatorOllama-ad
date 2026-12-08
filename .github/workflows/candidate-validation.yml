@@ -7,6 +7,8 @@ on:
       - 'requirements-candidate.txt'
       - 'requirements-preview-py313.txt'
       - 'scripts/collect_license_evidence.py'
+      - 'scripts/preview_setup.py'
+      - 'scripts/smoke_local_web.py'
       - '.github/workflows/candidate-validation.yml'
       - 'scripts/audit_supply_chain.py'
       - 'scripts/offline_lock.py'
@@ -68,6 +70,13 @@ jobs:
           .venv/Scripts/python.exe -m unittest discover -s tests -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .venv/Scripts/python.exe -m unittest discover -s integration_tests -v
+      - name: Install using the user preview installer and smoke test
+        if: matrix.python == '3.13'
+        shell: pwsh
+        run: |
+          python scripts/preview_setup.py install --wheels candidate-wheels --audit audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .preview-venv/Scripts/python.exe scripts/smoke_local_web.py . audit/preview-smoke.json
       - name: Retain audit and resolution evidence only
         if: always()
         uses: actions/upload-artifact@v4

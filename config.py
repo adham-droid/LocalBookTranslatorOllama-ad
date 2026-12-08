@@ -23,7 +23,7 @@ from pathlib import Path
 
 PROJECT_NAME = "Book Translator AI"
 
-VERSION = "2.2"
+VERSION = "3.0.0-beta.1" if os.environ.get("BOOK_TRANSLATOR_PREVIEW") == "1" else "2.2"
 
 # =====================================================
 # Book Information

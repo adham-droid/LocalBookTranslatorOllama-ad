@@ -37,3 +37,9 @@ Thumbs.db
 /glossary.local.json
 /.glossary.local.json.*
 /translation-memory.sqlite3*
+
+/preview-wheels/
+/preview-audit/
+/.preview-venv/
+/candidate-wheels/
+/audit/

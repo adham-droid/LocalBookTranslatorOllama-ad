@@ -117,3 +117,7 @@
 
 - Record Python 3.13 replacement candidate success (31 wheels, 66 tests) and Python 3.10 Pillow advisory failure in run 48146652730.
 - Freeze exact tested 3.13 versions for preview, rerun provenance/advisory/lock/test workflow, collect selected-wheel notice and license evidence with hash linkage and two regression tests. No release tag, installer or distribution clearance. Keep legacy dependency pins and files unchanged pending approved replacement.
+
+## Phase 5E — 2026-12-08
+
+- Exact-pin Python 3.13 validated; 68 source tests passed. Add practical Windows source preview preparation, hash-verified offline install and cloud-off launch scripts; separate preview environment and version designation. Run actual local HTTP smoke in candidate CI and provide Persian user instructions. No binary distribution, installer EXE or release tag; actual user machine and legal review outstanding.
