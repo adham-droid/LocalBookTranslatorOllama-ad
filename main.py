@@ -23,6 +23,7 @@ from translation_engine import TranslationResult, dispatch
 from offline_policy import require_loopback, require_local_model
 from translation_memory import load_glossary, glossary_context, memory_key, TranslationMemory
 import sqlite3
+from console_output import safe_print as print
 
 from config import (
     PROJECT_NAME,

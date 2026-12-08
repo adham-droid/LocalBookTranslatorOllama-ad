@@ -63,3 +63,8 @@
 - Add local advisory QA for missing translation, Unicode-normalized numbers, inline math, unusual shortening, duplicate lines, unchanged text, glossary and missing assets; no semantic accuracy score.
 - Add Persian block review UI, human approval, optimistic revision validation, local-only selected-block retry without cache reuse, source-preserving history backups and draft Markdown export. Preserve approved blocks on full translation when source/target language pair still matches; source edits clear approval. Full semantic/chapter context evaluation remains pending.
 - Require completed Ollama stream, reject truncation and invalidate older cache-key version. Add nine automated tests. No real model or interactive browser test yet.
+
+## Phase 3B corrective patch — 2026-12-08
+
+- CI run 48027370087: Linux jobs passed; both Windows jobs failed when printing a Unicode warning to a strict CP1252 stream. Fix diagnostic and streaming display with encoding-aware output; preserve original Unicode model result and UTF-8 web output. Do not relax stream completion validation or force the CI encoding to hide the failure.
+- Add three regression tests covering strict CP1252, Unicode writers and complete/incomplete Persian model streams. New CI result pending.
