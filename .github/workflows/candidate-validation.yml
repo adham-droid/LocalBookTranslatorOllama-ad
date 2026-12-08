@@ -1,0 +1,70 @@
+name: Replacement offline dependency candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'requirements-candidate.txt'
+      - '.github/workflows/candidate-validation.yml'
+      - 'scripts/audit_supply_chain.py'
+      - 'scripts/offline_lock.py'
+      - 'scripts/inspect_wheels.py'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.13']
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Fetch candidate wheels from PyPI (maintainer only)
+        shell: pwsh
+        run: |
+          python -m pip --isolated --disable-pip-version-check --no-cache-dir download --index-url https://pypi.org/simple --only-binary=:all: --dest candidate-wheels -r requirements-candidate.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify candidate hashes and advisories before installing
+        run: python scripts/audit_supply_chain.py candidate-wheels audit
+      - name: Inventory candidate wheels
+        run: python scripts/offline_lock.py candidate-wheels audit
+      - name: Resolve only from verified candidate directory
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --only-binary=:all: --find-links candidate-wheels --ignore-installed --dry-run --report audit/resolution.json -r requirements-candidate.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/offline_lock.py candidate-wheels audit --report audit/resolution.json
+      - name: Install hash-locked candidate only
+        shell: pwsh
+        run: |
+          .venv/Scripts/python.exe -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --only-binary=:all: --find-links candidate-wheels --require-hashes -r audit/requirements.lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip inspect --local > audit/installed.json
+      - name: Validate application with replacement dependencies
+        shell: pwsh
+        run: |
+          .venv/Scripts/python.exe -c "from web.app import app; assert app.title"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m unittest discover -s integration_tests -v
+      - name: Retain audit and resolution evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: replacement-audit-py${{ matrix.python }}
+          path: audit/
+          if-no-files-found: warn
+          retention-days: 30
