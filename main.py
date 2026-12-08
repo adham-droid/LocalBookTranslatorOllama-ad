@@ -20,6 +20,9 @@ from pathlib import Path
 import requests
 import config as runtime_config
 from translation_engine import TranslationResult, dispatch
+from offline_policy import require_loopback, require_local_model
+from translation_memory import load_glossary, glossary_context, memory_key, TranslationMemory
+import sqlite3
 
 from config import (
     PROJECT_NAME,
@@ -68,6 +71,8 @@ def call_deepseek_api(prompt, max_tokens=None, temperature=None):
     import os
     from config import DEEPSEEK_API_KEY, DEEPSEEK_API_URL, DEEPSEEK_MODEL, DEEPSEEK_MAX_TOKENS, DEEPSEEK_TEMPERATURE
 
+    if not runtime_config.CLOUD_ENABLED or not DEEPSEEK_API_KEY:
+        return ""
     headers = {
         "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
         "Content-Type": "application/json"
@@ -101,6 +106,7 @@ def call_deepseek_api(prompt, max_tokens=None, temperature=None):
 # =====================================================
 
 session = requests.Session()
+session.trust_env = False
 
 # =====================================================
 # Logger
@@ -136,8 +142,8 @@ def print_warning(text):
 def check_ollama():
     """بررسی اجرای Ollama"""
     try:
-        requests.get("http://127.0.0.1:11434", timeout=2)
-        return True
+        with session.get("http://127.0.0.1:11434", timeout=2, allow_redirects=False) as response:
+            return response.status_code == 200
     except:
         return False
 
@@ -223,6 +229,8 @@ import sys  # این کتابخانه را در بالای فایل main.py اض
 
 def call_ollama(model, prompt, image=None):
     """ارسال درخواست به Ollama به همراه نمایش زنده خروجی (Streaming)"""
+    require_loopback(OLLAMA_URL)
+    require_local_model(model)
     payload = {
         "model": model,
         "prompt": prompt,
@@ -244,7 +252,10 @@ def call_ollama(model, prompt, image=None):
     for attempt in range(MAX_RETRY):
         try:
             # ارسال درخواست با قابلیت stream=True در requests
-            response = session.post(OLLAMA_URL, json=payload, timeout=TIMEOUT, stream=True)
+            response = session.post(OLLAMA_URL, json=payload, timeout=TIMEOUT, stream=True, allow_redirects=False)
+            if 300 <= response.status_code < 400:
+                response.close()
+                return ""
             response.raise_for_status()
 
             full_text = ""
@@ -307,13 +318,14 @@ def clean_ocr_output(text):
 # =====================================================
 
 def build_translation_prompt(text, context=""):
-    return TRANSLATION_PROMPT.format(
+    prompt = TRANSLATION_PROMPT.format(
         BOOK_TITLE=BOOK_TITLE, BOOK_TOPIC=BOOK_TOPIC,
         SOURCE_LANGUAGE=runtime_config.SOURCE_LANGUAGE,
         TARGET_LANGUAGE=runtime_config.TARGET_LANGUAGE,
         CONTEXT=context if runtime_config.USE_CONTEXT else "",
         TEXT=text,
     )
+    return prompt + glossary_context(text, load_glossary(runtime_config.GLOSSARY_PATH))
 
 def translate_page_result(text, context="", use_api=False):
     engine = "deepseek" if use_api else "ollama"
@@ -321,10 +333,35 @@ def translate_page_result(text, context="", use_api=False):
         return TranslationResult(FAILED_TRANSLATION, engine, "", False)
     if text == EMPTY_PAGE_TEXT:
         return TranslationResult(EMPTY_PAGE_TEXT, engine, "", True)
-    return dispatch(build_translation_prompt(text, context), engine=engine,
-                    local_call=call_ollama, remote_call=call_deepseek_api,
-                    local_model=TRANSLATE_MODEL, backup_model=BACKUP_MODEL,
-                    remote_model=runtime_config.DEEPSEEK_MODEL, failure_marker=FAILED_TRANSLATION)
+    if use_api and not runtime_config.CLOUD_ENABLED:
+        return TranslationResult(FAILED_TRANSLATION, engine, "", False)
+    prompt = build_translation_prompt(text, context)
+    cache = None
+    key = None
+    if not use_api:
+        require_local_model(TRANSLATE_MODEL)
+        require_local_model(BACKUP_MODEL)
+        key = memory_key(prompt, {"model": TRANSLATE_MODEL, "backup": BACKUP_MODEL,
+                         "temperature": TEMPERATURE, "top_p": TOP_P, "top_k": TOP_K,
+                         "repeat_penalty": REPEAT_PENALTY, "num_predict": NUM_PREDICT})
+        try:
+            cache = TranslationMemory(runtime_config.MEMORY_PATH)
+            cached = cache.get(key, TRANSLATE_MODEL)
+            if cached:
+                return cached
+        except (OSError, sqlite3.Error):
+            logger.warning("Local translation cache unavailable")
+            cache = None
+    result = dispatch(prompt, engine=engine,
+                      local_call=call_ollama, remote_call=call_deepseek_api,
+                      local_model=TRANSLATE_MODEL, backup_model=BACKUP_MODEL,
+                      remote_model=runtime_config.DEEPSEEK_MODEL, failure_marker=FAILED_TRANSLATION)
+    if cache is not None:
+        try:
+            cache.put(key, result, TRANSLATE_MODEL)
+        except (OSError, sqlite3.Error):
+            logger.warning("Local translation cache write failed")
+    return result
 
 def translate_page(text, context="", use_api=False):
     return translate_page_result(text, context, use_api).text
@@ -428,11 +465,15 @@ def translate_pages():
     print("\n" + "-" * 40)
     print("Select translation engine:")
     print("1. Ollama (local, free, slower)")
-    print("2. DeepSeek API (cloud, faster, requires API key)")
+    if runtime_config.CLOUD_ENABLED:
+        print("2. DeepSeek API (optional, sends text to a remote service)")
     choice = input("Enter 1 or 2: ").strip()
     use_api = (choice == "2")
 
     if use_api:
+        if not runtime_config.CLOUD_ENABLED:
+            print_error("Cloud mode is disabled. Choose Ollama.")
+            return
         # بررسی وجود کلید API
         if not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY == "sk-...":
             print_error("DEEPSEEK_API_KEY is not set. Select the local engine explicitly.")

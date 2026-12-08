@@ -822,3 +822,7 @@ This project builds on the local model ecosystem provided by [Ollama](https://ol
 If the project is useful to you, consider starring the repository and sharing feedback:
 
 https://github.com/salehmohaghegh-glitch/LocalBookTranslatorOllama
+
+### Fork offline-first policy
+
+Local Ollama is the primary engine. Cloud calls are disabled by default even if a key exists; glossary and translation memory stay in the local workspace. See [offline-first policy and release gate](docs/OFFLINE_FIRST.md).

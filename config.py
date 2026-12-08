@@ -10,6 +10,7 @@ import re
 import os
 from local_settings import load_settings
 from workspace import workspace_root
+from offline_policy import cloud_enabled
 
 def safe_filename(name):
     return re.sub(r'[\\/*?:"<>|]', "_", name).strip()
@@ -45,6 +46,9 @@ WORKSPACE_ID = os.environ.get('BOOK_TRANSLATOR_WORKSPACE', '')
 WORKSPACE_DIR = workspace_root(BASE_DIR, WORKSPACE_ID)
 WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
 SETTINGS_PATH = WORKSPACE_DIR / 'settings.local.json'
+CLOUD_ENABLED = cloud_enabled(os.environ)
+GLOSSARY_PATH = WORKSPACE_DIR / 'glossary.local.json'
+MEMORY_PATH = WORKSPACE_DIR / 'translation-memory.sqlite3'
 _local = load_settings(SETTINGS_PATH)
 BOOK_TITLE = _local.get('book_title', BOOK_TITLE)
 BOOK_TOPIC = _local.get('book_topic', BOOK_TOPIC)

@@ -50,3 +50,9 @@
 - Introduce provider-neutral dispatch and explicit local/remote selection; local backup is allowed, remote failure does not silently switch engines. Honor configured source/target languages and context switch; retain provider/model metadata on translated blocks.
 - Add canonical text block editing with original-value conflict detection; keep geometry/assets, synchronize source Markdown, archive stale output/checkpoints. Safe single-paragraph Markdown edits are supported; complex pages require visual editing. Existing mismatches are rejected rather than overwritten on visual edit or translation.
 - Complete visual editing route via existing OCR editor; safely render block contents as text and check HTTP save results. Add six automated tests. No real-model or interactive browser test yet.
+
+## Phase 3A — 2026-12-08
+
+- Record successful Phase 2C CI run 48019628721.
+- Establish offline-first policy: disable remote calls by default, require explicit environment opt-in, keep local Ollama/backup active, bypass proxy settings for loopback and reject redirects. Restrict browser resource loading; fix reconnection so it subscribes without starting a different job.
+- Add local per-workspace glossary, exact-request SQLite cache for successful primary Ollama translations and a Persian UI to manage both. Include glossary in checkpoint identity; add six tests of network policy and local storage. Real disconnected machine/model tests and full distribution audit remain open.

@@ -81,7 +81,7 @@ async function refreshHealthUI() {
   
   // اتصال مجدد خودکار به تسک در حال اجرا
   if (data.running && !currentES && document.body.dataset.page === "index" && typeof startOperation === "function") {
-      const url = data.task_type === "ocr" ? "/api/ocr/stream" : `/api/translate/stream?engine=ollama`;
+      const url = "/api/task/stream";
       startOperation(url);
       const progMsg = document.getElementById("progress-message");
       if (progMsg) progMsg.textContent = "در حال اتصال به عملیات در حال اجرا...";

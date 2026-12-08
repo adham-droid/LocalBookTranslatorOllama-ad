@@ -16,6 +16,7 @@
       <dt>مدل OCR</dt><dd><code>{{ ocr_model }}</code></dd>
       <dt>مدل ترجمه</dt><dd><code>{{ translate_model }}</code></dd>
       <dt>مدل پشتیبان</dt><dd><code>{{ backup_model }}</code></dd>
+      <dt>حالت پردازش</dt><dd>{{ "آفلاین؛ گزینه ابری در دسترس" if cloud_enabled else "آفلاین — فقط محلی" }}</dd>
       <dt>DeepSeek API</dt>
       <dd>
         {% if deepseek_configured %}
@@ -89,7 +90,7 @@
     <label class="radio"><input type="radio" name="engine" value="ollama" checked /> Ollama (محلی)</label>
     <label class="radio {% if not deepseek_configured %}disabled{% endif %}">
       <input type="radio" name="engine" value="deepseek" {% if not deepseek_configured %}disabled{% endif %} />
-      DeepSeek API {% if not deepseek_configured %}(کلید تنظیم نشده){% endif %}
+      DeepSeek API {% if not cloud_enabled %}(حالت ابری غیرفعال){% elif not deepseek_configured %}(کلید تنظیم نشده){% else %}(ارسال متن به سرویس بیرونی){% endif %}
     </label>
   </div>
 

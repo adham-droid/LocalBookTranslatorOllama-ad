@@ -9,6 +9,7 @@ from local_settings import atomic_text
 from workspace import document_fingerprint
 import config as settings
 from prompts import TRANSLATION_PROMPT
+from translation_memory import load_glossary
 from grounding.structured_store import StructuredStore
 from grounding.schema import Page
 from .translator import translate_page_elements
@@ -52,6 +53,8 @@ class BookBuilderAgent:
             "book_title": settings.BOOK_TITLE,
             "book_topic": settings.BOOK_TOPIC,
             "prompt": TRANSLATION_PROMPT,
+            "glossary": load_glossary(settings.GLOSSARY_PATH),
+            "engine_revision": 2,
             "temperature": settings.TEMPERATURE,
             "remote_temperature": settings.DEEPSEEK_TEMPERATURE,
             "top_p": settings.TOP_P,

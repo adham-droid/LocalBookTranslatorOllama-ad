@@ -33,3 +33,7 @@ Thumbs.db
 /projects/
 
 /.workspace.lock
+
+/glossary.local.json
+/.glossary.local.json.*
+/translation-memory.sqlite3*

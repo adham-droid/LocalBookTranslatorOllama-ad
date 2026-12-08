@@ -52,7 +52,8 @@ from book_agent.agent import BookBuilderAgent
 CONFIG_PATH = PROJECT_ROOT / "config.py"
 
 from workspace_lock import WorkspaceLock
-from config import WORKSPACE_DIR, WORKSPACE_ID
+from config import WORKSPACE_DIR, WORKSPACE_ID, CLOUD_ENABLED, GLOSSARY_PATH, MEMORY_PATH
+from translation_memory import load_glossary, save_glossary, TranslationMemory
 from project_library import list_projects, create_project
 
 @asynccontextmanager
@@ -79,6 +80,7 @@ async def local_request_boundary(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = "connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'"
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response
@@ -155,7 +157,7 @@ def _count_pages(file: Path) -> int:
     except: return 0
 
 def _deepseek_configured() -> bool:
-    if not DEEPSEEK_API_KEY: return False
+    if not CLOUD_ENABLED or not DEEPSEEK_API_KEY: return False
     if DEEPSEEK_API_KEY.startswith("sk-Your"): return False
     return True
 
@@ -458,7 +460,7 @@ async def api_translate_stream(engine: str = "ollama"):
     if engine not in ("ollama", "deepseek"):
         raise HTTPException(400, "موتور نامعتبر است.")
     if use_api and not _deepseek_configured():
-        raise HTTPException(400, "کلید DeepSeek تنظیم نشده است.")
+        raise HTTPException(403, "حالت ابری غیرفعال است یا کلید تنظیم نشده است.")
 
     if not manager.is_running:
         if not use_api and not core.check_ollama():
@@ -535,9 +537,42 @@ async def index(request: Request):
         "source_language": SOURCE_LANGUAGE.strip(), "target_language": TARGET_LANGUAGE.strip(),
         "ocr_model": OCR_MODEL, "translate_model": TRANSLATE_MODEL, "backup_model": BACKUP_MODEL,
         "deepseek_configured": _deepseek_configured(),
+        "cloud_enabled": CLOUD_ENABLED,
         "workspace_id": WORKSPACE_ID, "ocr_download": OCR_FULL_FILE.name,
         "translation_download": TRANSLATION_FULL_FILE.name,
     })
+
+@app.get("/glossary", response_class=HTMLResponse)
+async def glossary_page(request: Request):
+    return templates.TemplateResponse(request=request, name="glossary.html", context={
+        "project_name": PROJECT_NAME, "version": VERSION,
+    })
+
+@app.get("/api/glossary")
+async def api_glossary():
+    return {"entries": load_glossary(GLOSSARY_PATH), "cache_count": TranslationMemory(MEMORY_PATH).count()}
+
+@app.put("/api/glossary")
+async def api_save_glossary(payload: dict):
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    try:
+        entries = save_glossary(GLOSSARY_PATH, payload.get("entries"))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {"entries": entries}
+
+@app.post("/api/memory/clear")
+async def api_clear_memory():
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    TranslationMemory(MEMORY_PATH).clear()
+    return {"ok": True}
+
+@app.get("/api/task/stream")
+async def api_current_task_stream():
+    return StreamingResponse(_sse_generator(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 @app.get("/projects", response_class=HTMLResponse)
 async def projects_page(request: Request):
@@ -762,7 +797,9 @@ async def api_test_model(payload: dict):
     import time
     engine = payload.get("engine", "ollama")
     text = payload.get("text") or "The derivative of a function describes its rate of change."
-    if engine == "deepseek" and not _deepseek_configured(): raise HTTPException(400, "کلید تنظیم نشده است")
+    if engine not in ("ollama", "deepseek"):
+        raise HTTPException(400, "موتور نامعتبر است")
+    if engine == "deepseek" and not _deepseek_configured(): raise HTTPException(403, "حالت ابری غیرفعال است یا کلید تنظیم نشده است")
     t0 = time.perf_counter()
     try:
         prompt = core.build_translation_prompt(text)

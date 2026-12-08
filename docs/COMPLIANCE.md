@@ -26,3 +26,7 @@ Status: preliminary review, 2026-12-08. This is a maintainer checklist, not a le
 - [ ] Reproducible installation procedure, versioned release notes, source link, artifact checksums and Windows smoke test; document remaining limitations.
 
 References: https://www.gnu.org/licenses/gpl-3.0.html ; https://www.gnu.org/licenses/agpl-3.0.html ; https://pymupdf.io/licensing ; https://www.wipo.int/wipolex/en/text/500541 ; https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/ ; https://spdx.dev/ ; https://owasp.org/projects/asvs/.
+
+## Offline-first release gate
+
+See [OFFLINE_FIRST.md](OFFLINE_FIRST.md). Real disconnected Windows workflow and outbound-network verification are mandatory; current code-level safeguards and mocked tests are not proof of air-gap operation.

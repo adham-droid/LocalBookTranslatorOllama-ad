@@ -1,0 +1,23 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
+{% extends "base.html" %}
+{% block page_id %}glossary{% endblock %}
+{% block title %}واژه‌نامه — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2 class="card-title">واژه‌نامه تخصصی کتاب</h2>
+  <p class="hint">هر خط: اصطلاح مبدأ، سپس علامت تب، سپس معادل مقصد. واژه‌نامه محلی و مخصوص همین پروژه است. تغییرات در اجرای بعدی ترجمه اعمال می‌شوند.</p>
+  <textarea id="glossary-text" class="editor" dir="auto" rows="12" aria-label="واژه‌نامه" style="width:100%" placeholder="network&#9;شبکه"></textarea>
+  <div class="actions">
+    <button id="glossary-save" class="btn btn-primary" type="button">ذخیره واژه‌نامه</button>
+    <button id="glossary-load" class="btn btn-secondary" type="button">بازخوانی</button>
+  </div>
+  <p id="glossary-message" role="status" aria-live="polite"></p>
+</section>
+<section class="card">
+  <h2 class="card-title">حافظه ترجمه محلی</h2>
+  <p>تعداد ترجمه‌های ذخیره‌شده: <strong id="memory-count">—</strong></p>
+  <p class="hint">نتیجه یک درخواست محلی یکسان با همان مدل و تنظیمات قابل استفاده مجدد است. این حافظه تأیید انسانی کیفیت نیست. پس از تعویض وزن مدل با همان نام، حافظه را پاک کنید.</p>
+  <button id="memory-clear" class="btn btn-secondary" type="button">پاک‌کردن حافظه ترجمه</button>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/glossary.js"></script>{% endblock %}
