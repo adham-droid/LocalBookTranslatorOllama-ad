@@ -991,8 +991,9 @@ async def api_book_builder_stream():
     return await api_translate_stream(engine="ollama")
 
 @app.get("/api/export/{fmt}")
-async def api_export(fmt: str, require_review: bool = False):
-    from book_agent.exporter import export_book, EXPORT_TYPES
+async def api_export(fmt: str, require_review: bool = False, paper: str = "a4", margin_mm: int = 18, font_size: int = 12):
+    from book_agent.exporter import prepare_book, render_book, EXPORT_TYPES
+    from book_agent.pdf_export import pdf_options
     if fmt not in EXPORT_TYPES:
         raise HTTPException(400, "فرمت خروجی نامعتبر است.")
     if manager.is_running:
@@ -1001,9 +1002,12 @@ async def api_export(fmt: str, require_review: bool = False):
     try:
         pages = load_pages(store)
         assert_source_matches(pages, OCR_FULL_FILE)
-        # Snapshot is taken before yielding; no output files or source records are modified.
-        data = await asyncio.to_thread(export_book, fmt, pages, store.assets_dir, BOOK_TITLE,
-                                       SOURCE_LANGUAGE, TARGET_LANGUAGE, require_review)
+        if fmt == "pdf":
+            pdf_options(paper, margin_mm, font_size)
+        snapshot = prepare_book(pages, store.assets_dir, SOURCE_LANGUAGE, TARGET_LANGUAGE, require_review)
+        title, language = BOOK_TITLE, TARGET_LANGUAGE
+        data = await asyncio.to_thread(render_book, fmt, title, language, snapshot,
+                                       paper=paper, margin_mm=margin_mm, font_size=font_size)
     except (ValueError, OSError) as exc:
         raise HTTPException(409, str(exc)) from exc
     return Response(content=data, media_type=EXPORT_TYPES[fmt],

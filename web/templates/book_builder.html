@@ -11,10 +11,20 @@
     <article class="card"><h3>Word (DOCX)</h3><p>متن قابل ویرایش، تیترها و تصاویر؛ راست‌به‌چپ برای زبان فارسی.</p><button class="btn btn-primary" data-export="docx">دانلود Word</button></article>
     <article class="card"><h3>HTML</h3><p>فایل مستقل با تصاویر داخلی؛ قابل باز کردن بدون اینترنت.</p><button class="btn btn-primary" data-export="html">دانلود HTML</button></article>
     <article class="card"><h3>EPUB</h3><p>کتاب الکترونیکی با فهرست صفحات و تصاویر داخلی.</p><button class="btn btn-primary" data-export="epub">دانلود EPUB</button></article>
-    <article class="card"><h3>PDF — چاپ محلی</h3><p>HTML را دانلود و در مرورگر محلی باز کنید؛ Ctrl+P و سپس Save as PDF. تولید مستقیم PDF هنوز اضافه نشده است.</p><button class="btn btn-primary" data-export="html">دریافت HTML برای چاپ</button></article>
+    <article class="card">
+      <h3>PDF — تولید مستقیم</h3>
+      <p>صفحه‌آرایی محلی با متن راست‌به‌چپ، تصاویر و شماره صفحات.</p>
+      <div class="form-grid">
+        <label for="pdf-paper">کاغذ</label><select id="pdf-paper"><option value="a4">A4</option><option value="a5">A5</option><option value="letter">Letter</option></select>
+        <label for="pdf-margin">حاشیه (میلی‌متر)</label><input id="pdf-margin" type="number" min="12" max="30" step="1" value="18">
+        <label for="pdf-font">اندازه متن (pt)</label><input id="pdf-font" type="number" min="9" max="18" step="1" value="12">
+      </div>
+      <button class="btn btn-primary" data-export="pdf">دانلود PDF</button>
+      <p class="hint">چاپ HTML در مرورگر نیز امکان‌پذیر است.</p>
+    </article>
   </div>
   <p id="export-message" role="status" aria-live="polite"></p>
-  <p class="hint">جدول و فرمول تصویری به شکل تصویر حفظ می‌شوند؛ Markdown پیچیده و چیدمان دقیق PDF اصلی هنوز بازسازی کامل نمی‌شود. فونت‌ها از سیستم کاربر انتخاب می‌شوند؛ هیچ فونتی از اینترنت دریافت نمی‌شود.</p>
+  <p class="hint">جدول و فرمول تصویری به شکل تصویر حفظ می‌شوند؛ Markdown پیچیده و چیدمان دقیق PDF اصلی هنوز بازسازی کامل نمی‌شود. PDF از فونت‌های داخلی موتور موجود استفاده می‌کند؛ هیچ فونتی از اینترنت دریافت نمی‌شود.</p>
   <a href="/review" class="btn btn-secondary">بازبینی ترجمه</a>
 </section>
 {% endblock %}

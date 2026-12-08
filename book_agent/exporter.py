@@ -196,12 +196,20 @@ def docx_export(title,language,records,assets,reviewed,total):
             z.writestr("word/media/"+name,data)
     return buf.getvalue()
 
-EXPORT_TYPES={"html":"text/html; charset=utf-8","epub":"application/epub+zip",
+EXPORT_TYPES={"html":"text/html; charset=utf-8","epub":"application/epub+zip","pdf":"application/pdf",
               "docx":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 
-def export_book(fmt,pages,assets_dir,title,source_language,target_language,require_review=False):
+def render_book(fmt,title,target_language,snapshot,*,paper="a4",margin_mm=18,font_size=12):
+    if fmt=="pdf":
+        from .pdf_export import pdf_export
+        return pdf_export(title,target_language,*snapshot,paper=paper,margin_mm=margin_mm,font_size=font_size)
     writers={"html":html_export,"epub":epub_export,"docx":docx_export}
     if fmt not in writers:
         raise ValueError("Unsupported export format")
-    records,assets,reviewed,total=prepare_book(pages,assets_dir,source_language,target_language,require_review)
-    return writers[fmt](title,target_language,records,assets,reviewed,total)
+    return writers[fmt](title,target_language,*snapshot)
+
+def export_book(fmt,pages,assets_dir,title,source_language,target_language,require_review=False,**options):
+    if fmt not in EXPORT_TYPES:
+        raise ValueError("Unsupported export format")
+    snapshot=prepare_book(pages,assets_dir,source_language,target_language,require_review)
+    return render_book(fmt,title,target_language,snapshot,**options)

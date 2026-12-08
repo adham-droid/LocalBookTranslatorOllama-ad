@@ -8,7 +8,15 @@
     message.textContent = "در حال تولید خروجی محلی…";
     try {
       const review = document.getElementById("export-reviewed").checked;
-      const response = await fetch("/api/export/" + format + "?require_review=" + review);
+      const params = new URLSearchParams({require_review: String(review)});
+      if (format === "pdf") {
+        for (const [id, key] of [["pdf-paper","paper"],["pdf-margin","margin_mm"],["pdf-font","font_size"]]) {
+          const field = document.getElementById(id);
+          if (!field.checkValidity() || !field.value) throw new Error("تنظیمات PDF نامعتبر است.");
+          params.set(key, field.value);
+        }
+      }
+      const response = await fetch("/api/export/" + format + "?" + params.toString());
       if (!response.ok) {
         const data = await response.json();
         throw new Error(typeof data.detail === "string" ? data.detail : "تولید خروجی ناموفق بود.");

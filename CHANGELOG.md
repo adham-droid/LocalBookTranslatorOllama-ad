@@ -80,3 +80,9 @@
 - Replace Book Builder placeholder with offline export UI. Add self-contained HTML, basic EPUB 3 and editable OOXML DOCX with embedded images and RTL support; local browser print-to-PDF workflow (not native PDF generator).
 - Validate completeness, language identity and asset availability; optionally require all text blocks to be human-reviewed. Do not modify source records. No new package dependencies.
 - Add four integration tests for output structures, Unicode, asset embedding and rejection of incomplete data. Full Word/reader visual validation, EPUBCheck, native PDF generation and real offline machine testing remain open.
+
+## Phase 4B — 2026-12-08
+
+- Verify all four Phase 4A CI jobs succeeded (run 48140980284).
+- Add local direct PDF with configurable paper, margins, text size, RTL layout, images, physical page numbering and bookmarks using existing PyMuPDF. Capture export assets before threaded rendering.
+- Add four PDF integration tests. Pinned dependency CI and visual validation still pending; no installer release.
