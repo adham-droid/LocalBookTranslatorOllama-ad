@@ -1,0 +1,33 @@
+name: Bundled wheel provenance and advisory audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'requirements offline/**'
+      - 'requests_offline/**'
+      - 'scripts/audit_supply_chain.py'
+      - 'scripts/inspect_wheels.py'
+      - 'scripts/offline_lock.py'
+      - '.github/workflows/supply-chain.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Audit wheel metadata without installing packages
+        run: python scripts/audit_supply_chain.py . audit
+      - name: Retain audit report and candidate SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: supply-chain-evidence
+          path: audit/
+          if-no-files-found: warn
+          retention-days: 30

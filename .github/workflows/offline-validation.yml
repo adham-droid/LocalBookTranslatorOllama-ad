@@ -25,7 +25,6 @@ jobs:
     runs-on: windows-latest
     env:
       PYTHONUTF8: '1'
-      PIP_NO_INDEX: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
     steps:
       - uses: actions/checkout@v4

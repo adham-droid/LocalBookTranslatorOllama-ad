@@ -102,3 +102,8 @@
 
 - Add Windows local-wheel validation for both supported Python versions, wheel metadata/hash inventory, local-only resolution, generated per-environment hash locks, hash-verified installation and regression checks. Retain reports only.
 - Add three synthetic lock tests and update installation guide to match offline launcher and fork. No wheel replacement, new binary, or claim of security/license clearance. CI, independent upstream verification, vulnerability remediation, full SBOM and disconnected machine acceptance remain pending.
+
+## Phase 5B — 2026-12-08
+
+- Source checks passed all four environments in run 48144198423. Offline Python 3.13 passed; 3.10 failed in hosted Python setup before wheel resolution (run 48144198412). Scope no-index to offline pip commands rather than hosted setup.
+- Add maintainer-only PyPI file-hash and OSV advisory audit of all bundled wheel candidates, fail closed on mismatches/unknown/advisories, generate candidate CycloneDX inventory and detailed evidence. Add three mocked tests. No wheel replacements, installer or compliance approval. Audit and rerun results remain pending.
