@@ -25,5 +25,7 @@
 
 - Add OS-backed cooperative workspace lock to web server lifespan and classic CLI entry point; retain lock file for safe reuse and release on process exit.
 - Reserve jobs synchronously before scheduling, reject mismatched concurrent job requests, retain task reference and wait for active job on ordinary server shutdown.
-- Remove 14 tracked Python bytecode files from the current tree without rewriting history or altering user data. Add tracked-asset inventory and read-only wheel inspection tool.
+- Remove 15 tracked Python bytecode files from the current tree without rewriting history or altering user data. Add tracked-asset inventory and read-only wheel inspection tool.
 - Add three process-lock regression tests. Dependency and license audits remain incomplete; no binary release.
+
+- Add source-check CI matrix for Windows/Linux and Python 3.10/3.13; dependency installation and import checks are included. CI execution must be verified before release.
