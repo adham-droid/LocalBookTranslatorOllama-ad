@@ -52,7 +52,8 @@ from book_agent.agent import BookBuilderAgent
 CONFIG_PATH = PROJECT_ROOT / "config.py"
 
 from workspace_lock import WorkspaceLock
-from config import WORKSPACE_DIR
+from config import WORKSPACE_DIR, WORKSPACE_ID
+from project_library import list_projects, create_project
 
 @asynccontextmanager
 async def lifespan(app):
@@ -520,7 +521,34 @@ async def index(request: Request):
         "source_language": SOURCE_LANGUAGE.strip(), "target_language": TARGET_LANGUAGE.strip(),
         "ocr_model": OCR_MODEL, "translate_model": TRANSLATE_MODEL, "backup_model": BACKUP_MODEL,
         "deepseek_configured": _deepseek_configured(),
+        "workspace_id": WORKSPACE_ID, "ocr_download": OCR_FULL_FILE.name,
+        "translation_download": TRANSLATION_FULL_FILE.name,
     })
+
+@app.get("/projects", response_class=HTMLResponse)
+async def projects_page(request: Request):
+    return templates.TemplateResponse(request=request, name="projects.html", context={
+        "project_name": PROJECT_NAME, "version": VERSION,
+        "projects": list_projects(PROJECT_ROOT, WORKSPACE_ID), "active": WORKSPACE_ID,
+    })
+
+@app.get("/api/projects")
+async def api_projects():
+    return {"active": WORKSPACE_ID, "projects": list_projects(PROJECT_ROOT, WORKSPACE_ID)}
+
+@app.post("/api/projects", status_code=201)
+async def api_create_project(payload: dict):
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    try:
+        project_id = payload.get("id")
+        create_project(PROJECT_ROOT, project_id, payload.get("title"),
+                       payload.get("source_language", "English"), payload.get("target_language", "Persian"))
+    except FileExistsError:
+        raise HTTPException(409, "این پروژه از قبل وجود دارد.")
+    except (ValueError, TypeError):
+        raise HTTPException(400, "مشخصات پروژه نامعتبر است.")
+    return {"id": project_id, "message": "پروژه ساخته شد. برای باز کردن آن از انتخاب‌گر اجرا استفاده کنید."}
 
 @app.get("/ocr-editor", response_class=HTMLResponse)
 async def ocr_editor_page(request: Request):

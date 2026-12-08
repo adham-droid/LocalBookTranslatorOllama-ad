@@ -1,11 +1,10 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}{{ project_name }}{% endblock %}</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
   <link rel="stylesheet" href="/static/style.css" />
   <link rel="icon" href="/static/favicon.ico" />
   <!-- Vendor: markdown-it + KaTeX -->
@@ -22,6 +21,7 @@
 
 	<nav class="nav">
 	  <a href="/" class="nav-link" data-nav="index">داشبورد</a>
+      <a href="/projects" class="nav-link" data-nav="projects">کتابخانه</a>
 	  <a href="/ocr-editor" class="nav-link" data-nav="ocr">ویرایش OCR</a>
 	  <a href="/translation-view" class="nav-link" data-nav="view">مشاهده ترجمه</a>
 	  <a href="/book-builder" class="nav-link" data-nav="book_builder">📚 ساخت کتاب</a>
@@ -46,7 +46,6 @@
 	<script src="/static/vendor/katex/katex.min.js"></script>
 	<script src="/static/vendor/katex/contrib/auto-render.min.js"></script>
 	<script src="/static/md-preview.js"></script>
-	<script src="/static/app.js"></script>
     <script src="/static/app.js"></script>
   {% block scripts %}{% endblock %}
 </body>

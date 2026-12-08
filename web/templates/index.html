@@ -1,3 +1,4 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
 {% extends "base.html" %}
 {% block page_id %}index{% endblock %}
 {% block title %}داشبورد — {{ project_name }}{% endblock %}
@@ -8,6 +9,7 @@
   <div class="card">
     <h2 class="card-title">⚙️ تنظیمات فعلی</h2>
     <dl class="kv">
+      <dt>فضای کاری</dt><dd>{{ workspace_id or 'پیش‌فرض' }}</dd>
       <dt>عنوان کتاب</dt><dd>{{ book_title }}</dd>
       <dt>زبان مبدأ</dt><dd>{{ source_language }}</dd>
       <dt>زبان مقصد</dt><dd>{{ target_language }}</dd>
@@ -117,10 +119,10 @@
 <section class="card">
   <h2 class="card-title">💾 دانلود خروجی‌ها</h2>
   <div class="download-grid">
-    <a href="/api/download/{{ book_title | replace(' ', '_') }}.ocr.full.md" class="download-link" data-check-ocr>
+    <a href="/api/download/{{ ocr_download | urlencode }}" class="download-link" data-check-ocr>
       📄 OCR کامل (Markdown)
     </a>
-    <a href="/api/download/{{ book_title | replace(' ', '_') }}.translation.full.md" class="download-link" data-check-trans>
+    <a href="/api/download/{{ translation_download | urlencode }}" class="download-link" data-check-trans>
       🌐 ترجمه کامل (Markdown)
     </a>
     <a href="/api/download/checkpoint_translate.json" class="download-link">

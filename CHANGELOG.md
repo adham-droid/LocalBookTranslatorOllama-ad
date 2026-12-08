@@ -29,3 +29,10 @@
 - Add three process-lock regression tests. Dependency and license audits remain incomplete; no binary release.
 
 - Add source-check CI matrix for Windows/Linux and Python 3.10/3.13; dependency installation and import checks are included. CI execution must be verified before release.
+
+## Phase 2A — 2026-12-08
+
+- Record successful initial CI run 48015212862 (all four Windows/Linux Python 3.10/3.13 jobs).
+- Add local project catalog, creation API and Persian library page; add optional graphical workspace selector and Windows batch launcher. Switching requires restarting the current server to preserve process isolation.
+- Remove duplicate JavaScript loading and external font CDN requests from the base template; use existing CSS/system font fallback. Correct dashboard download names.
+- Add three regression tests for project creation, isolation and validation; document canonical document model design. No model quality benchmark, live GUI test or new installer release.

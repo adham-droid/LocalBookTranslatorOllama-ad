@@ -1,0 +1,47 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
+{% extends "base.html" %}
+{% block page_id %}projects{% endblock %}
+{% block title %}کتابخانه — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2 class="card-title">کتابخانه پروژه‌ها</h2>
+  <p class="hint">هر کتاب فایل‌ها و تنظیمات جداگانه دارد. پروژه فعال تا پایان اجرای برنامه ثابت می‌ماند. برای باز کردن پروژه دیگر، برنامه را ببندید و از انتخاب‌گر پروژه استفاده کنید.</p>
+  <div class="grid grid-2">
+  {% for p in projects %}
+    <article class="card">
+      <h3>{{ p.title }}</h3>
+      <dl class="kv">
+        <dt>شناسه</dt><dd>{{ p.id or 'پیش‌فرض' }}</dd>
+        <dt>وضعیت</dt><dd>{{ 'فعال' if p.active else 'غیرفعال' }}</dd>
+        <dt>زبان</dt><dd>{{ p.source_language }} ← {{ p.target_language }}</dd>
+        <dt>فایل ورودی</dt><dd>{{ p.input_files }}</dd>
+        <dt>صفحه ساختاریافته</dt><dd>{{ p.structured_pages }}</dd>
+      </dl>
+      {% if p.settings_error %}<p role="alert">خواندن تنظیمات ناموفق بود.</p>{% endif %}
+      {% if p.active %}<a class="btn btn-primary" href="/">بازگشت به داشبورد</a>{% else %}
+      <p class="hint">فرمان اجرای مستقل پس از بستن برنامه:</p>
+      <code dir="ltr">python web/run.py --workspace "{{ p.id }}"</code>
+      {% endif %}
+    </article>
+  {% endfor %}
+  </div>
+</section>
+<section class="card">
+  <h2 class="card-title">ایجاد کتاب جدید</h2>
+  <form id="project-form">
+    <div class="form-grid">
+      <label for="project-id">شناسه انگلیسی</label>
+      <input id="project-id" name="id" required maxlength="63" pattern="[a-z0-9][a-z0-9_\\-]{0,62}" dir="ltr" placeholder="book-01">
+      <label for="project-title">عنوان کتاب</label>
+      <input id="project-title" name="title" required maxlength="200">
+      <label for="project-source">زبان مبدأ</label>
+      <input id="project-source" name="source_language" required maxlength="80" value="English">
+      <label for="project-target">زبان مقصد</label>
+      <input id="project-target" name="target_language" required maxlength="80" value="Persian">
+    </div>
+    <button class="btn btn-primary" type="submit">ساخت پروژه</button>
+    <p id="project-message" role="status" aria-live="polite"></p>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/projects.js"></script>{% endblock %}
