@@ -1,3 +1,4 @@
+# Fork modification 2026-12-08; GPL-3.0.
 """
 تبدیل صفحات ساختاریافته به فایل Markdown نهایی
 """
@@ -24,10 +25,13 @@ def compose_page_to_markdown(page: Page) -> str:
             # فرض بر این است که مدل لیست را با - یا اعداد فرمت کرده است
             lines.append(f"{content}\n")
             
-        elif el.type == "caption":
+        elif el.type in ("caption", "footnote"):
             lines.append(f"*{content}*\n")
             
-        elif el.type == "formula_block":
+        elif el.type in ("formula", "formula_block"):
+            if el.asset_path:
+                lines.append(f"![formula](assets/{Path(el.asset_path).name})\n")
+                continue
             # اگر مدل فرمول را به صورت LaTeX داده باشد
             if not content.startswith("$$") and not content.startswith("\\["):
                 lines.append(f"$$\n{content}\n$$\n")

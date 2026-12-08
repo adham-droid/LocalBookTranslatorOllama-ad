@@ -259,6 +259,8 @@ from book_agent.composer import compose_page_to_markdown
 async def _bg_run_ocr():
     import tempfile
     from ocr_publish import publish_ocr
+    from grounding.pdf_native import read_pdf_sidecar, native_page
+    from grounding.identity import assign_identity
     try:
         images = _list_images()
         total = len(images)
@@ -268,6 +270,7 @@ async def _bg_run_ocr():
             stage = Path(folder)
             store = StructuredStore(stage)
             markdown = []
+            ollama_checked = False
             for idx, img_path in enumerate(images, start=1):
                 if manager.cancel_requested:
                     raise RuntimeError("توسط کاربر متوقف شد.")
@@ -275,14 +278,24 @@ async def _bg_run_ocr():
                     "type": "progress", "page": idx, "total": total,
                     "message": f"OCR و استخراج: {img_path.name}", "percent": round(idx / total * 100, 1)
                 })
-                page = None
-                async for ev in _stream_blocking(extract_page, img_path, store, idx, core.OCR_MODEL):
-                    if ev["type"] == "result":
-                        page = ev["text"]
-                    elif ev["type"] == "error":
-                        raise RuntimeError(ev.get("message", "OCR failed"))
-                    else:
-                        await manager.broadcast(ev)
+                meta = await asyncio.to_thread(read_pdf_sidecar, img_path)
+                page = native_page(img_path, idx, meta)
+                if page is not None:
+                    await manager.broadcast({"type": "chunk", "text": f"Native PDF text: {img_path.name}\n"})
+                else:
+                    if not ollama_checked:
+                        if not await asyncio.to_thread(core.check_ollama):
+                            raise RuntimeError("برای صفحات تصویری یا پیچیده، Ollama باید در دسترس باشد.")
+                        ollama_checked = True
+                    async for ev in _stream_blocking(extract_page, img_path, store, idx, core.OCR_MODEL):
+                        if ev["type"] == "result":
+                            page = ev["text"]
+                        elif ev["type"] == "error":
+                            raise RuntimeError(ev.get("message", "OCR failed"))
+                        else:
+                            await manager.broadcast(ev)
+                    if page is not None and meta:
+                        assign_identity(page, meta["pdf_sha256"], "pdf", meta["source_page"], "ocr")
                 if page is None:
                     raise RuntimeError(f"OCR ناموفق: {img_path.name}")
                 for el in page.elements:
@@ -332,6 +345,8 @@ async def _bg_run_pdf_convert():
             try:
                 # اجرای تبدیل در ترد جداگانه
                 res = await loop.run_in_executor(None, pdf_to_images, pdf_path, INPUT_DIR, 300, "png", start_num, True)
+                from grounding.pdf_native import write_pdf_sidecars
+                await asyncio.to_thread(write_pdf_sidecars, pdf_path, res)
                 start_num += len(res)
                 # Preserve the uploaded source without reprocessing it on the next run.
                 import uuid
@@ -428,10 +443,6 @@ async def api_ocr_stream():
     if manager.is_running and manager.task_type != "ocr":
         raise HTTPException(409, "یک عملیات دیگر در حال اجراست.")
     if not manager.is_running:
-        if not core.check_ollama():
-            async def err():
-                yield sse_event({"type": "error", "message": "Ollama در دسترس نیست."})
-            return StreamingResponse(err(), media_type="text/event-stream")
         manager.start("ocr", _bg_run_ocr())
     
     return StreamingResponse(_sse_generator(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

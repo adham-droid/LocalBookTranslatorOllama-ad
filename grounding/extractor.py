@@ -1,3 +1,4 @@
+# Fork modification 2026-12-08; GPL-3.0.
 """
 استخراج ساختاریافته (Grounding) با استفاده از مدل OCR
 """
@@ -12,6 +13,7 @@ from .schema import Page, Element
 from .prompts import GROUNDING_PROMPT
 from .image_cropper import crop_element
 from .structured_store import StructuredStore
+from .identity import sha256_file, assign_identity
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +108,7 @@ def extract_page(image_path: Path, store: StructuredStore, page_num: int, model_
             extraction_timestamp=time.strftime("%Y-%m-%d %H:%M:%S")
         )
         
+        assign_identity(page, sha256_file(image_path), 'image', None, 'ocr')
         store.save_page(page)
         return page
         

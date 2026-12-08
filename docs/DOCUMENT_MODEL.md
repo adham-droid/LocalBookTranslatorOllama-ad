@@ -12,3 +12,7 @@
 Migrate incrementally: read legacy structured JSON, retain originals, add validation and stable IDs, explicitly synchronize OCR edits and structured records, then implement export adapters. A data schema upgrade must be versioned and tested with old documents. Do not silently flatten tables or discard image regions.
 
 Phase 2A implements a filesystem project catalog and launch-time GUI selector. Existing processing still binds a single workspace for process lifetime; no live switching or multi-user server support. Source hashes, stable block IDs and translation-review schema are planned, not implemented.
+
+## Phase 2B implemented
+
+Page JSON now has schema_version, page_id, source SHA-256, source kind/page, extraction method and deterministic block IDs based on page identity and reading order. Legacy files without a version load as v1; they are not rewritten in bulk. Block IDs remain stable across translation and repeat extraction with the same source and order; they are not yet stable across reorder/edit operations. PDF conversion records matching image hashes and source metadata in sidecars. Simple text-only digital pages use native text, while complex/scanned pages retain OCR. This is not a full semantic layout parser. Source PDF rendering is still required for preview. Text edits versus structured records remain a separate migration task.

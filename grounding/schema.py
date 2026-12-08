@@ -1,3 +1,4 @@
+# Fork modification 2026-12-08; GPL-3.0.
 """
 ساختار داده‌ای (Schema) برای فاز Grounding
 """
@@ -9,6 +10,7 @@ class Element(BaseModel):
         "heading", "paragraph", "formula", "formula_block",
         "image", "table", "list", "caption", "footnote"
     ] = "paragraph"
+    block_id: str = ""
     order: int = Field(..., description="ترتیب خواندن عنصر در صفحه")
     content: str = Field(default="", description="متن یا LaTeX استخراج‌شده")
     bbox: Optional[Tuple[float, float, float, float]] = Field(
@@ -20,11 +22,17 @@ class Element(BaseModel):
     status: Literal["pending", "extracted", "translated", "failed"] = "pending"
 
 class Page(BaseModel):
+    schema_version: Literal[1, 2] = 2
+    page_id: str = ""
+    source_sha256: str = ""
+    source_kind: Literal["legacy", "image", "pdf"] = "legacy"
+    source_page: Optional[int] = None
+    extraction_method: Literal["legacy", "ocr", "native_pdf"] = "legacy"
     page_number: int
     image_filename: str
     image_width: int
     image_height: int
-    elements: List[Element] = []
+    elements: List[Element] = Field(default_factory=list)
     raw_model_output: Optional[str] = None
     extraction_model: str = ""
     extraction_timestamp: str = ""

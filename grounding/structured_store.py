@@ -41,6 +41,7 @@ class StructuredStore:
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
+            data.setdefault('schema_version', 1)
             return Page(**data)
         except Exception as e:
             logger.error(f"Failed to load page {page_number}: {e}")

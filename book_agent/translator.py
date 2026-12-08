@@ -16,7 +16,7 @@ def translate_page_elements(page: Page, context: str = "", use_api: bool = False
     
     for el in page.elements:
         # فقط عناصر متنی ترجمه می‌شوند
-        if el.type in ("paragraph", "heading", "list", "caption"):
+        if el.type in ("paragraph", "heading", "list", "caption", "footnote"):
             if not el.content.strip():
                 continue
                 
@@ -35,7 +35,7 @@ def translate_page_elements(page: Page, context: str = "", use_api: bool = False
                     last_paragraph = core.extract_last_paragraph(translated)
         
         # عناصر تصویری، فرمولی و جدول ترجمه نمی‌شوند
-        elif el.type in ("image", "formula_block", "table"):
+        elif el.type in ("image", "formula", "formula_block", "table"):
             el.translated = el.content # متن اصلی را نگه می‌داریم
             el.status = "translated"
             

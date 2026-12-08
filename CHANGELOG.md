@@ -36,3 +36,10 @@
 - Add local project catalog, creation API and Persian library page; add optional graphical workspace selector and Windows batch launcher. Switching requires restarting the current server to preserve process isolation.
 - Remove duplicate JavaScript loading and external font CDN requests from the base template; use existing CSS/system font fallback. Correct dashboard download names.
 - Add three regression tests for project creation, isolation and validation; document canonical document model design. No model quality benchmark, live GUI test or new installer release.
+
+## Phase 2B — 2026-12-08
+
+- Add versioned page provenance and deterministic page/block identifiers, compatible with legacy JSON.
+- Record native PDF text candidates during conversion, bind them to rendered image SHA-256 and choose native extraction for conservative simple-text pages. Fall back to OCR for scanned or complex pages; native-only extraction does not require Ollama.
+- Preserve cropped formula assets in Markdown; support footnotes and inline formula types in structured translation/composition.
+- Add dependency-backed PDF and schema tests to CI; no real Ollama or full layout quality benchmark yet.

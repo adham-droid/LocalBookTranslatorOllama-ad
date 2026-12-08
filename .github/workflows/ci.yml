@@ -29,3 +29,5 @@ jobs:
         run: python -m pip check
       - name: Import web app without starting model
         run: python -c "from web.app import app; assert app.title"
+      - name: Run document integration tests
+        run: python -m unittest discover -s integration_tests -v
