@@ -97,14 +97,12 @@
   <div class="actions">
     <button id="btn-translate" class="btn btn-primary">🌐 شروع ترجمه</button>
     <button id="btn-test-model" class="btn btn-secondary">🧪 تست مدل</button>
-    {% if deepseek_configured %}
-    <button id="btn-reset-checkpoint" class="btn btn-secondary">🗑 ریست Checkpoint</button>
-    {% endif %}
+    <button id="btn-reset-checkpoint" class="btn btn-secondary">بازنشانی نقطه ادامه ترجمه</button>
   </div>
 
   <div id="progress-wrap" class="progress-wrap hidden">
     <div class="progress-header">
-      <span id="progress-message">آماده</span>
+      <span id="progress-message" role="status" aria-live="polite">آماده</span>
       <span id="progress-percent">0%</span>
     </div>
     <div class="progress"><div id="progress-bar" class="bar"></div></div>

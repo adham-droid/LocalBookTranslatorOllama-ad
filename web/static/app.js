@@ -79,8 +79,13 @@ async function refreshHealthUI() {
   const sTr = document.getElementById("stat-trans");
   if (sTr) sTr.textContent = data.translated_pages;
   
+  for (const id of ["btn-ocr","btn-translate","btn-reset-checkpoint","btn-select-pdf"]) {
+    const el = document.getElementById(id); if (el) el.disabled = data.running || !!currentES;
+  }
+  const stop = document.getElementById("btn-stop");
+  if (stop && data.running) { stop.classList.remove("hidden"); stop.disabled = data.cancel_requested; }
   // اتصال مجدد خودکار به تسک در حال اجرا
-  if (data.running && !currentES && document.body.dataset.page === "index" && typeof startOperation === "function") {
+  if (data.running && data.task_type !== "model_test" && !currentES && document.body.dataset.page === "index" && typeof startOperation === "function") {
       const url = "/api/task/stream";
       startOperation(url);
       const progMsg = document.getElementById("progress-message");
@@ -89,13 +94,13 @@ async function refreshHealthUI() {
   
   const cpEl = document.getElementById("checkpoint-info");
   if (cpEl) {
-    if (data.checkpoint && typeof data.checkpoint.last_index === "number") {
-      const done = data.checkpoint.last_index + 1;
-      const total = data.ocr_pages;
+    if (data.checkpoint && typeof data.checkpoint.completed === "number") {
+      const done = data.checkpoint.completed;
+      const total = data.checkpoint.total;
       cpEl.classList.remove("hidden");
       cpEl.innerHTML = `⚠️ ترجمه ناتمام — ${done} از ${total} صفحه انجام شده. <strong>ترجمه را ادامه دهید</strong> یا <button id="cp-reset-inline" class="btn btn-secondary" style="padding:2px 8px;font-size:12px;">ریست</button>`;
       const btn = document.getElementById("cp-reset-inline");
-      if (btn) btn.addEventListener("click", resetCheckpoint);
+      if (btn) { btn.disabled = data.running; btn.addEventListener("click", resetCheckpoint); }
     } else {
       cpEl.classList.add("hidden");
     }
@@ -106,9 +111,12 @@ setInterval(refreshHealthUI, 5000);
 
 async function resetCheckpoint() {
   if (!confirm("Checkpoint پاک شود؟ ترجمه از ابتدا شروع می‌شود.")) return;
-  await fetch("/api/checkpoint/reset", { method: "POST" });
-  toast("Checkpoint پاک شد", "ok");
-  refreshHealthUI();
+  try {
+    const response = await fetch("/api/checkpoint/reset", { method: "POST" });
+    if (!response.ok) throw new Error("پاک‌کردن چک‌پوینت ناموفق بود.");
+    toast("Checkpoint پاک شد", "ok");
+    refreshHealthUI();
+  } catch (error) { toast(error.message,"error"); }
 }
 
 // -------- Math fix (shared) --------
@@ -166,6 +174,7 @@ if (document.body.dataset.page === "index") {
     try {
       const r = await fetch("/api/upload", { method: "POST", body: fd });
       const data = await r.json();
+      if (!r.ok) throw new Error(data.detail || "آپلود ناموفق");
       let html = "";
       if (data.saved.length) html += `<div class="badge badge-ok">✅ ${data.saved.length} فایل ذخیره شد</div>`;
       if (data.rejected.length) html += `<div class="badge badge-warn" style="margin-top:6px;">⚠️ رد شد: ${data.rejected.length} فایل</div>`;
@@ -173,7 +182,7 @@ if (document.body.dataset.page === "index") {
       toast(`${data.saved.length} فایل آپلود شد`, "ok");
       refreshHealthUI();
     } catch (e) {
-      uploadResult.innerHTML = `<div class="badge badge-fail">خطا: ${e}</div>`;
+      uploadResult.textContent = `خطا: ${e.message || e}`;
       toast("آپلود ناموفق", "error");
     }
   }
@@ -298,15 +307,18 @@ if (document.body.dataset.page === "index") {
     currentES.onerror = () => {
       currentES?.close();
       currentES = null;
+      progMsg.textContent = "ارتباط با جریان عملیات قطع شد؛ وضعیت را دوباره بررسی کنید.";
+      toast("ارتباط با جریان عملیات قطع شد.", "error");
       finishOperation();
     };
   };
 
   function handleEvent(data) {
     if (data.type === "progress") {
-      progMsg.textContent = `${data.message} — صفحه ${data.page}/${data.total}`;
-      progPct.textContent = `${data.percent}%`;
-      progBar.style.width = `${data.percent}%`;
+      const percent = Math.max(0, Math.min(100, Number(data.percent) || 0));
+      progMsg.textContent = `${data.message} — ${data.page}/${data.total}`;
+      progPct.textContent = `${percent}%`;
+      progBar.style.width = `${percent}%`;
     } else if (data.type === "chunk") {
       appendToLog(data.text);
     } else if (data.type === "done") {
@@ -333,6 +345,8 @@ if (document.body.dataset.page === "index") {
     btnOcr.disabled = false;
     btnTranslate.disabled = false;
     btnStop.classList.add("hidden");
+    btnStop.disabled = false;
+    if (btnStartPdf) { btnStartPdf.disabled = false; btnStartPdf.textContent = "▶️ شروع تبدیل"; }
     refreshHealthUI();
   }
 
@@ -347,10 +361,12 @@ if (document.body.dataset.page === "index") {
     if (!confirm("آیا از توقف عملیات مطمئن هستید؟")) return;
     btnStop.disabled = true;
     try {
-      await fetch("/api/task/stop", { method: "POST" });
-      if (currentES) { currentES.close(); currentES = null; }
-      finishOperation();
-    } catch (e) {} finally { btnStop.disabled = false; }
+      const response = await fetch("/api/task/stop", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.message || "توقف ناموفق بود.");
+      progMsg.textContent = "درخواست توقف ثبت شد؛ پردازش جاری باید به نقطه امن برسد.";
+      toast(result.message,"ok");
+    } catch (e) { toast(e.message,"error"); btnStop.disabled = false; }
   });
 
   if (btnReset) btnReset.addEventListener("click", resetCheckpoint);

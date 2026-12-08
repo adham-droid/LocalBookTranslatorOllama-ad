@@ -92,3 +92,8 @@
 - Verify Phase 4B CI run 48142397756 succeeded in all four environments.
 - Add local model inventory and system readiness page; model suggestions in settings; distinguish unavailable inventory from missing model. No automatic download. Add four diagnostics tests.
 - Remove inherited online dependency installation from start.bat. Offline installer uses a local venv, wheel-only no-index install and import/dependency checks. Keep existing wheel bundles unchanged. Windows batch execution and real disconnected installation still unverified.
+
+## Phase 4C (dashboard feedback) — 2026-12-08
+
+- Display structured checkpoint completion rather than obsolete CLI checkpoint. Reset is available for local mode and HTTP failures are surfaced. Keep progress bounded and based on completed page count, including noncontiguous source page numbers.
+- Model test runs under job manager, off the event loop, and rejects empty/failed responses. Stop remains a cooperative request; do not report completion prematurely. Restore PDF conversion controls, report stream errors and use safe text for upload errors. Add two model-test integration tests. Browser interaction and real-model checks remain pending.

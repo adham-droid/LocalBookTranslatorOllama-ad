@@ -520,8 +520,14 @@ async def api_convert_pdf_stream():
 @app.get("/api/health")
 async def api_health():
     checkpoint = None
-    try: checkpoint = core.load_translate_checkpoint()
-    except: pass
+    try:
+        saved = json.loads((OUTPUT_DIR / "checkpoint_agent.json").read_text(encoding="utf-8"))
+        numbers = StructuredStore(OUTPUT_DIR).list_pages()
+        last = saved.get("last_page")
+        if type(last) is int and last in numbers:
+            checkpoint = {"completed": numbers.index(last) + 1, "total": len(numbers), "last_page": last}
+    except (OSError, ValueError, AttributeError):
+        pass
 
     return {
         "ollama": await asyncio.to_thread(core.check_ollama),
@@ -530,6 +536,7 @@ async def api_health():
         "translated_pages": _count_pages(TRANSLATION_FULL_FILE),
         "checkpoint": checkpoint,
         "running": manager.is_running,
+        "cancel_requested": manager.cancel_requested if manager.is_running else False,
         "task_type": manager.task_type if manager.is_running else None
     }
 
@@ -902,23 +909,47 @@ async def api_reset_checkpoint():
     (OUTPUT_DIR / "checkpoint_agent.json").unlink(missing_ok=True)
     return {"ok": True}
 
+async def _bg_test_model(engine, model, text):
+    try:
+        started = time.perf_counter()
+        prompt = core.build_translation_prompt(text)
+        if engine == "deepseek":
+            result = await asyncio.to_thread(core.call_deepseek_api, prompt)
+        else:
+            result = await asyncio.to_thread(core.call_ollama, model, prompt)
+        if manager.cancel_requested:
+            raise RuntimeError("آزمون مدل متوقف شد.")
+        if not isinstance(result, str) or not result.strip() or result.strip() == FAILED_TRANSLATION:
+            raise RuntimeError("مدل پاسخ کامل و قابل استفاده نداد. وضعیت Ollama و مدل انتخابی را بررسی کنید.")
+        await manager.broadcast({"type": "done", "output": "آزمون مدل موفق بود.",
+                                 "result": result, "elapsed_seconds": round(time.perf_counter()-started, 2)})
+    except Exception as exc:
+        await manager.broadcast({"type": "error", "message": str(exc)})
+    finally:
+        manager.is_running = False
+        manager.task_type = None
+
 @app.post("/api/test-model")
 async def api_test_model(payload: dict):
-    import time
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات دیگر در حال اجراست.")
     engine = payload.get("engine", "ollama")
-    text = payload.get("text") or "The derivative of a function describes its rate of change."
-    if engine not in ("ollama", "deepseek"):
-        raise HTTPException(400, "موتور نامعتبر است")
-    if engine == "deepseek" and not _deepseek_configured(): raise HTTPException(403, "حالت ابری غیرفعال است یا کلید تنظیم نشده است")
-    t0 = time.perf_counter()
-    try:
-        prompt = core.build_translation_prompt(text)
-        result = core.call_deepseek_api(prompt) if engine == "deepseek" else core.call_ollama(TRANSLATE_MODEL if payload.get("model", "translate") == "translate" else BACKUP_MODEL, prompt)
-    except Exception as exc: raise HTTPException(500, str(exc))
-    return {"result": result or "(خروجی خالی)", "elapsed_seconds": round(time.perf_counter() - t0, 2)}
-    
-    
-    # =========================================================
+    role = payload.get("model", "translate")
+    text = payload.get("text", "The derivative of a function describes its rate of change.")
+    if engine not in ("ollama", "deepseek") or role not in ("translate", "backup"):
+        raise HTTPException(400, "موتور یا مدل نامعتبر است.")
+    if not isinstance(text, str) or not text.strip() or len(text) > 1800:
+        raise HTTPException(400, "متن آزمون باید بین ۱ تا ۱۸۰۰ کاراکتر باشد.")
+    if engine == "deepseek" and not _deepseek_configured():
+        raise HTTPException(403, "حالت ابری غیرفعال است یا کلید تنظیم نشده است")
+    manager.start("model_test", _bg_test_model(engine, TRANSLATE_MODEL if role == "translate" else BACKUP_MODEL, text))
+    await asyncio.shield(manager.task)
+    result = manager.state
+    if result.get("type") != "done":
+        raise HTTPException(502, result.get("message", "آزمون مدل ناموفق بود."))
+    return {"result": result["result"], "elapsed_seconds": result["elapsed_seconds"]}
+
+# =========================================================
 # Grounding (Structured Extraction) Endpoints
 # =========================================================
 

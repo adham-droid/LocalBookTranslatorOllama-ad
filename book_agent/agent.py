@@ -97,7 +97,7 @@ class BookBuilderAgent:
                 raise RuntimeError(f'Missing or unreadable page {page_num}')
                 
             if progress_callback:
-                progress_callback(page_num, total, "در حال ترجمه...")
+                progress_callback(i, total, f"در حال ترجمه صفحه {page_num}...")
                 
             context = translate_page_elements(page, context, use_api=use_api, cancelled=cancelled)
             self.store.save_page(page)
@@ -109,10 +109,12 @@ class BookBuilderAgent:
             self.checkpoint["last_page"] = page_num
             self.checkpoint["context"] = context
             self._save_checkpoint()
+            if progress_callback:
+                progress_callback(i + 1, total, f"صفحه {page_num} تکمیل شد.")
 
         # مرحله ۲: چینش و تولید فایل نهایی
         if progress_callback:
-            progress_callback(0, 1, "در حال ساخت فایل نهایی...")
+            progress_callback(total, total, "در حال ساخت فایل نهایی...")
             
         if cancelled():
             raise RuntimeError('Translation cancelled')
