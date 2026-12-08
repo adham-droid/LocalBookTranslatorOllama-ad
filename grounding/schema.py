@@ -18,6 +18,8 @@ class Element(BaseModel):
     )
     asset_path: Optional[str] = Field(default=None, description="مسیر فایل تصویر برش‌خورده")
     level: Optional[int] = Field(default=None, description="سطح تیتر (1 تا 6)")
+    translation_provider: Optional[str] = None
+    translation_model: Optional[str] = None
     translated: Optional[str] = Field(default=None, description="متن ترجمه‌شده")
     status: Literal["pending", "extracted", "translated", "failed"] = "pending"
 

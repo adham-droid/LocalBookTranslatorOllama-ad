@@ -14,16 +14,19 @@ def translate_page_elements(page: Page, context: str = "", use_api: bool = False
     """
     last_paragraph = context
     
-    for el in page.elements:
+    for el in sorted(page.elements, key=lambda e: e.order):
         # فقط عناصر متنی ترجمه می‌شوند
         if el.type in ("paragraph", "heading", "list", "caption", "footnote"):
             if not el.content.strip():
                 continue
                 
             # استفاده از تابع ترجمه در main.py
-            translated = core.translate_page(el.content, last_paragraph, use_api=use_api)
+            result = core.translate_page_result(el.content, last_paragraph, use_api=use_api)
+            translated = result.text
+            el.translation_provider = result.provider
+            el.translation_model = result.model
             
-            if not translated or not translated.strip() or translated == core.FAILED_TRANSLATION:
+            if not result.ok:
                 logger.warning(f"Translation failed for element {el.order} in page {page.page_number}")
                 el.translated = translated
                 el.status = "failed"

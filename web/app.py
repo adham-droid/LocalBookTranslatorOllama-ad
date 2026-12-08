@@ -255,6 +255,8 @@ from grounding.structured_store import StructuredStore
 from grounding.extractor import extract_page
 from book_agent.agent import BookBuilderAgent
 from book_agent.composer import compose_page_to_markdown
+from book_agent.source_editor import (load_pages, render_source, assert_source_matches,
+    markdown_changes, block_changes, commit_source_changes)
 
 async def _bg_run_ocr():
     import tempfile
@@ -376,6 +378,7 @@ async def _bg_run_translate(use_api: bool):
             await manager.broadcast({"type": "error", "message": "هیچ داده ساختاریافته‌ای پیدا نشد. ابتدا OCR را اجرا کنید."})
             return
 
+        assert_source_matches(load_pages(store), OCR_FULL_FILE)
         checkpoint_file = OUTPUT_DIR / "checkpoint_agent.json"
         agent = BookBuilderAgent(store, OUTPUT_DIR, checkpoint_file)
         
@@ -659,13 +662,33 @@ async def api_fix_math(payload: dict = None):
             content = path.read_text(encoding="utf-8")
             fixed = _fix_all_math(content)
             if content != fixed:
-                atomic_text(path, fixed)
+                if key == "ocr":
+                    save_source_markdown(fixed)
+                else:
+                    atomic_text(path, fixed)
                 results.append({"target": key, "status": "fixed", "file": path.name})
             else:
                 results.append({"target": key, "status": "unchanged", "file": path.name})
         except Exception as exc:
             results.append({"target": key, "status": "error", "message": str(exc)})
     return {"results": results}
+
+def source_obsolete():
+    return [TRANSLATION_FULL_FILE, BILINGUAL_MARKDOWN_FILE,
+            OUTPUT_DIR / "final_book.md", OUTPUT_DIR / "checkpoint_agent.json",
+            CHECKPOINT_TRANSLATE_FILE]
+
+def save_source_markdown(content):
+    store = StructuredStore(OUTPUT_DIR)
+    pages = load_pages(store)
+    if not pages:
+        atomic_text(OCR_FULL_FILE, content)
+        return
+    changed = markdown_changes(pages, content)
+    if changed:
+        commit_source_changes(store, pages, changed, OCR_FULL_FILE, source_obsolete())
+    else:
+        atomic_text(OCR_FULL_FILE, render_source(pages))
 
 @app.get("/api/ocr-file")
 async def api_get_ocr_file():
@@ -680,7 +703,10 @@ async def api_save_ocr_file(payload: dict):
     content = payload.get("content")
     if not isinstance(content, str):
         raise HTTPException(400, "متن نامعتبر است.")
-    atomic_text(OCR_FULL_FILE, content)
+    try:
+        save_source_markdown(content)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
     return {"ok": True}
 
 @app.get("/api/translation")
@@ -739,7 +765,7 @@ async def api_test_model(payload: dict):
     if engine == "deepseek" and not _deepseek_configured(): raise HTTPException(400, "کلید تنظیم نشده است")
     t0 = time.perf_counter()
     try:
-        prompt = core.TRANSLATION_PROMPT.format(BOOK_TITLE=BOOK_TITLE, BOOK_TOPIC=BOOK_TOPIC, CONTEXT="", TEXT=text)
+        prompt = core.build_translation_prompt(text)
         result = core.call_deepseek_api(prompt) if engine == "deepseek" else core.call_ollama(TRANSLATE_MODEL if payload.get("model", "translate") == "translate" else BACKUP_MODEL, prompt)
     except Exception as exc: raise HTTPException(500, str(exc))
     return {"result": result or "(خروجی خالی)", "elapsed_seconds": round(time.perf_counter() - t0, 2)}
@@ -753,7 +779,7 @@ async def api_test_model(payload: dict):
 async def structured_editor_page(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="structured_editor.html",
+        name="ocr_editor.html",
         context={"project_name": PROJECT_NAME, "version": VERSION},
     )
 
@@ -780,20 +806,24 @@ async def api_get_structured_page(n: int):
 
 @app.put("/api/structured/page/{n}")
 async def api_update_structured_page(n: int, payload: dict):
-    """ذخیره تغییرات دستی روی یک صفحه"""
+    raise HTTPException(410, "Use the source block editor; full page replacement is disabled.")
+
+@app.patch("/api/structured/page/{n}/source")
+async def api_edit_source_blocks(n: int, payload: dict):
     if manager.is_running:
         raise HTTPException(409, "یک عملیات در حال اجراست.")
     store = StructuredStore(OUTPUT_DIR)
     try:
-        # اعتبارسنجی با Pydantic
-        page = Page(**payload)
-        if page.page_number != n:
-            raise ValueError("شماره صفحه مطابقت ندارد")
-        store.save_page(page)
+        pages = load_pages(store)
+        if n not in pages:
+            raise HTTPException(404, "صفحه پیدا نشد")
+        assert_source_matches(pages, OCR_FULL_FILE)
+        page = block_changes(pages[n], payload.get("changes"))
+        if page != pages[n]:
+            commit_source_changes(store, pages, {n: page}, OCR_FULL_FILE, source_obsolete())
         return {"ok": True}
-    except Exception as e:
-        raise HTTPException(400, f"خطا در اعتبارسنجی داده‌ها: {e}")
-
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 @app.get("/api/structured/page/{n}/image")
 async def api_get_page_image(n: int):

@@ -43,3 +43,10 @@
 - Record native PDF text candidates during conversion, bind them to rendered image SHA-256 and choose native extraction for conservative simple-text pages. Fall back to OCR for scanned or complex pages; native-only extraction does not require Ollama.
 - Preserve cropped formula assets in Markdown; support footnotes and inline formula types in structured translation/composition.
 - Add dependency-backed PDF and schema tests to CI; no real Ollama or full layout quality benchmark yet.
+
+## Phase 2C — 2026-12-08
+
+- Record successful Phase 2B CI run 48018894270.
+- Introduce provider-neutral dispatch and explicit local/remote selection; local backup is allowed, remote failure does not silently switch engines. Honor configured source/target languages and context switch; retain provider/model metadata on translated blocks.
+- Add canonical text block editing with original-value conflict detection; keep geometry/assets, synchronize source Markdown, archive stale output/checkpoints. Safe single-paragraph Markdown edits are supported; complex pages require visual editing. Existing mismatches are rejected rather than overwritten on visual edit or translation.
+- Complete visual editing route via existing OCR editor; safely render block contents as text and check HTTP save results. Add six automated tests. No real-model or interactive browser test yet.

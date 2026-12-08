@@ -397,6 +397,7 @@ if (document.body.dataset.page === "ocr") {
 
   // سوییچ تب‌ها
   tabText.addEventListener("click", () => {
+    if (hasBlockEdits() && !confirm("تغییرات ذخیره نشده کنار گذاشته شوند؟")) return;
     tabText.className = "btn btn-primary"; tabVisual.className = "btn btn-secondary";
     viewText.classList.remove("hidden"); viewVisual.classList.add("hidden");
   });
@@ -404,7 +405,7 @@ if (document.body.dataset.page === "ocr") {
   tabVisual.addEventListener("click", () => {
     tabText.className = "btn btn-secondary"; tabVisual.className = "btn btn-primary";
     viewText.classList.add("hidden"); viewVisual.classList.remove("hidden");
-    if (currentPages.length === 0) loadVisualPages();
+    loadVisualPages();
   });
 
   function schedulePreview() {
@@ -439,9 +440,11 @@ if (document.body.dataset.page === "ocr") {
   document.getElementById("btn-reload").addEventListener("click", loadFile);
   document.getElementById("btn-save").addEventListener("click", async () => {
     try {
-      await fetch("/api/ocr-file", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: ta.value }) });
+      const r = await fetch("/api/ocr-file", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: ta.value }) });
+      if (!r.ok) throw new Error((await r.json()).detail || "ذخیره ناموفق");
+      await loadFile();
       toast("فایل متنی ذخیره شد", "ok");
-    } catch { toast("ذخیره ناموفق", "error"); }
+    } catch (e) { toast(e.message || "ذخیره ناموفق", "error"); }
   });
 
   document.getElementById("btn-fix-math").addEventListener("click", async () => {
@@ -471,6 +474,7 @@ if (document.body.dataset.page === "ocr") {
   async function loadPageData(pageNum) {
     try {
       const r = await fetch(`/api/structured/page/${pageNum}`);
+      if (!r.ok) throw new Error("صفحه پیدا نشد");
       currentPageData = await r.json();
       vPageNum.textContent = `صفحه ${pageNum}`;
       mainImage.src = `/api/structured/page/${pageNum}/image`;
@@ -479,7 +483,25 @@ if (document.body.dataset.page === "ocr") {
       currentPageData.elements.forEach((el, index) => {
         const card = document.createElement("div");
         card.style.cssText = "border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 8px; background: var(--bg-soft);";
-        card.innerHTML = `<span class="badge badge-ok">${el.type}</span> <div style="font-family: monospace; font-size: 12px; direction: ltr; text-align: left; margin-top:4px;">${(el.content || "").substring(0, 100)}...</div>`;
+        const label = document.createElement("span");
+        label.className = "badge badge-ok";
+        label.textContent = el.type;
+        card.appendChild(label);
+        if (["paragraph","heading","list","caption","footnote"].includes(el.type)) {
+          const field = document.createElement("textarea");
+          field.className = "editor";
+          field.style.cssText = "width:100%; min-height:100px; margin-top:8px;";
+          field.dir = "auto";
+          field.value = el.content || "";
+          field.dataset.order = el.order;
+          field.dataset.original = el.content || "";
+          field.setAttribute("aria-label", "متن عنصر " + el.order);
+          card.appendChild(field);
+        } else {
+          const content = document.createElement("div");
+          content.textContent = el.content || "عنصر غیرمتنی";
+          card.appendChild(content);
+        }
         
         card.addEventListener("mouseenter", () => { const b = document.getElementById(`bbox-${index}`); if(b){ b.style.borderColor="var(--primary)"; b.style.backgroundColor="rgba(37,99,235,0.2)"; }});
         card.addEventListener("mouseleave", () => { const b = document.getElementById(`bbox-${index}`); if(b){ b.style.borderColor="transparent"; b.style.backgroundColor="transparent"; }});
@@ -499,8 +521,32 @@ if (document.body.dataset.page === "ocr") {
     } catch (e) { toast("خطا در لود صفحه", "error"); }
   }
 
-  vPrev.addEventListener("click", () => { if(currentPageIndex > 0) { currentPageIndex--; loadPageData(currentPages[currentPageIndex]); } });
-  vNext.addEventListener("click", () => { if(currentPageIndex < currentPages.length - 1) { currentPageIndex++; loadPageData(currentPages[currentPageIndex]); } });
+  function hasBlockEdits() {
+    return Array.from(elementsList.querySelectorAll("textarea")).some(f => f.value !== f.dataset.original);
+  }
+  document.getElementById("btn-save-blocks").addEventListener("click", async () => {
+    if (!currentPageData) return;
+    const button = document.getElementById("btn-save-blocks");
+    const pageNumber = currentPageData.page_number;
+    const changes = Array.from(elementsList.querySelectorAll("textarea"))
+      .filter(f => f.value !== f.dataset.original)
+      .map(f => ({order: Number(f.dataset.order), original: f.dataset.original, content: f.value}));
+    if (!changes.length) { toast("تغییری وجود ندارد", "ok"); return; }
+    button.disabled = true;
+    try {
+      const r = await fetch(`/api/structured/page/${pageNumber}/source`, {
+        method: "PATCH", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({changes})
+      });
+      if (!r.ok) throw new Error((await r.json()).detail || "ذخیره ناموفق");
+      await loadPageData(pageNumber);
+      await loadFile();
+      toast("اصلاحات در منبع ترجمه ذخیره شد", "ok");
+    } catch (e) { toast(e.message || "ذخیره ناموفق", "error"); }
+    finally { button.disabled = false; }
+  });
+  vPrev.addEventListener("click", () => { if(currentPageIndex > 0 && (!hasBlockEdits() || confirm("تغییرات ذخیره نشده کنار گذاشته شوند؟"))) { currentPageIndex--; loadPageData(currentPages[currentPageIndex]); } });
+  vNext.addEventListener("click", () => { if(currentPageIndex < currentPages.length - 1 && (!hasBlockEdits() || confirm("تغییرات ذخیره نشده کنار گذاشته شوند؟"))) { currentPageIndex++; loadPageData(currentPages[currentPageIndex]); } });
 
   // شروع
   loadFile();

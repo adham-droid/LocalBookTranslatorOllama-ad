@@ -1,3 +1,4 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
 {% extends "base.html" %}
 {% block page_id %}ocr{% endblock %}
 {% block title %}ویرایش OCR — {{ project_name }}{% endblock %}
@@ -18,6 +19,7 @@
     </div>
   </div>
 
+  <p class="hint">برای صفحات ساختاریافته، اصلاح متن در نمایش بصری انجام می‌شود. در حالت Markdown فقط تغییر صفحات تک‌پاراگرافی بدون عناصر دیگر قابل همگام‌سازی است.</p>
   <div id="empty-warning" class="alert alert-warn hidden"></div>
 
   <!-- حالت 1: ویرایش متن -->
@@ -45,7 +47,7 @@
       </div>
     </div>
     <div class="compare-col" style="flex: 1; display: flex; flex-direction: column; background: var(--bg-elev); border-radius: 8px; border: 1px solid var(--border); overflow: hidden;">
-      <div class="compare-header">المان‌های استخراج‌شده</div>
+      <div class="compare-header">المان‌های استخراج‌شده <button id="btn-save-blocks" class="btn btn-primary" type="button">ذخیره اصلاحات صفحه</button></div>
       <div id="elements-list" style="flex: 1; overflow-y: auto; padding: 12px;"></div>
     </div>
   </div>

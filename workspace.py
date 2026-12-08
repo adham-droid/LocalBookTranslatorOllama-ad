@@ -31,5 +31,7 @@ def document_fingerprint(store, pages, options):
         for element in record["elements"]:
             element.pop("translated", None)
             element.pop("status", None)
+            element.pop("translation_provider", None)
+            element.pop("translation_model", None)
         records.append(record)
     return fingerprint({"pages": records, "options": options})

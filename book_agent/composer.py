@@ -5,14 +5,14 @@
 from grounding.schema import Page
 from pathlib import Path
 
-def compose_page_to_markdown(page: Page) -> str:
+def compose_page_to_markdown(page: Page, *, source: bool = False) -> str:
     lines = []
     
     # مرتب‌سازی بر اساس ترتیب خواندن
     sorted_elements = sorted(page.elements, key=lambda x: x.order)
     
     for el in sorted_elements:
-        content = el.translated if el.translated else el.content
+        content = el.content if source else (el.translated if el.translated else el.content)
         
         if el.type == "heading":
             level = "#" * (el.level or 1)

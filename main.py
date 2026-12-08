@@ -18,6 +18,8 @@ import re
 from pathlib import Path
 
 import requests
+import config as runtime_config
+from translation_engine import TranslationResult, dispatch
 
 from config import (
     PROJECT_NAME,
@@ -74,7 +76,7 @@ def call_deepseek_api(prompt, max_tokens=None, temperature=None):
     payload = {
         "model": DEEPSEEK_MODEL,
         "messages": [
-            {"role": "system", "content": "You are an expert Persian translator for scientific books."},
+            {"role": "system", "content": "You are a professional book translator. Follow the requested source and target languages."},
             {"role": "user", "content": prompt}
         ],
         "max_tokens": max_tokens or DEEPSEEK_MAX_TOKENS,
@@ -92,8 +94,6 @@ def call_deepseek_api(prompt, max_tokens=None, temperature=None):
         return ""
     except requests.exceptions.RequestException as e:
         logger.error(f"DeepSeek API error: {e}")
-        if hasattr(e, 'response') and e.response:
-            logger.error(f"Response: {e.response.text}")
         return ""
 
 # =====================================================
@@ -306,78 +306,28 @@ def clean_ocr_output(text):
 # Translation Helpers
 # =====================================================
 
+def build_translation_prompt(text, context=""):
+    return TRANSLATION_PROMPT.format(
+        BOOK_TITLE=BOOK_TITLE, BOOK_TOPIC=BOOK_TOPIC,
+        SOURCE_LANGUAGE=runtime_config.SOURCE_LANGUAGE,
+        TARGET_LANGUAGE=runtime_config.TARGET_LANGUAGE,
+        CONTEXT=context if runtime_config.USE_CONTEXT else "",
+        TEXT=text,
+    )
+
+def translate_page_result(text, context="", use_api=False):
+    engine = "deepseek" if use_api else "ollama"
+    if not text:
+        return TranslationResult(FAILED_TRANSLATION, engine, "", False)
+    if text == EMPTY_PAGE_TEXT:
+        return TranslationResult(EMPTY_PAGE_TEXT, engine, "", True)
+    return dispatch(build_translation_prompt(text, context), engine=engine,
+                    local_call=call_ollama, remote_call=call_deepseek_api,
+                    local_model=TRANSLATE_MODEL, backup_model=BACKUP_MODEL,
+                    remote_model=runtime_config.DEEPSEEK_MODEL, failure_marker=FAILED_TRANSLATION)
+
 def translate_page(text, context="", use_api=False):
-    """ترجمه با انتخاب روش (Ollama یا API)"""
-    if not text:
-        return FAILED_TRANSLATION
-    if text == EMPTY_PAGE_TEXT:
-        return EMPTY_PAGE_TEXT
-
-    prompt = TRANSLATION_PROMPT.format(
-        BOOK_TITLE=BOOK_TITLE,
-        BOOK_TOPIC=BOOK_TOPIC,
-        CONTEXT=context,
-        TEXT=text
-    )
-
-    if use_api:
-        translated = call_deepseek_api(prompt)
-        if translated:
-            return translated
-        # در صورت خطا، fallback به Ollama
-        logger.warning("DeepSeek API failed, falling back to Ollama.")
-
-    # استفاده از Ollama محلی
-    translated = call_ollama(TRANSLATE_MODEL, prompt)
-    if translated:
-        return translated
-
-    logger.warning("Using backup model.")
-    translated = call_ollama(BACKUP_MODEL, prompt)
-    if translated:
-        return translated
-
-    return FAILED_TRANSLATION
-
-def detect_loop(text):
-    """تشخیص خروجی خراب یا تکراری"""
-    if not text:
-        return True
-    text = text.strip()
-    if text == EMPTY_PAGE_TEXT:
-        return False
-
-    lower = text.lower()
-    bad_patterns = (
-        "i'm sorry",
-        "as an ai",
-        "i cannot",
-        "translation:",
-        "translated:",
-        "```",
-        "strict formatting rules",
-        "math formulas:",
-        "pipeline inhibitions"
-    )
-    for item in bad_patterns:
-        if item in lower:
-            return True
-
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if len(lines) >= 3 and len(set(lines)) == 1:
-        return True
-
-    return False
-
-def process_translation(ocr_text, context):
-    """کنترل کیفیت ترجمه"""
-    translated = translate_page(ocr_text, context)
-    if translated == FAILED_TRANSLATION:
-        return translated
-    if detect_loop(translated):
-        logger.warning("Loop detected.")
-        return FAILED_TRANSLATION
-    return translated
+    return translate_page_result(text, context, use_api).text
 
 def extract_last_paragraph(text):
     """استخراج آخرین پاراگراف از یک متن"""
@@ -485,8 +435,8 @@ def translate_pages():
     if use_api:
         # بررسی وجود کلید API
         if not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY == "sk-...":
-            print_warning("DEEPSEEK_API_KEY is not set in config.py. Falling back to Ollama.")
-            use_api = False
+            print_error("DEEPSEEK_API_KEY is not set. Select the local engine explicitly.")
+            return
         else:
             print_ok("Using DeepSeek API for translation.")
     else:
