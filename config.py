@@ -139,6 +139,9 @@ TOP_K = 40
 REPEAT_PENALTY = 1.05
 
 NUM_PREDICT = 8192
+# Conservative character budgets, not tokenizer-measured limits.
+TRANSLATION_SEGMENT_CHARS = 1800
+TRANSLATION_CONTEXT_CHARS = 700
 
 # =====================================================
 # Context

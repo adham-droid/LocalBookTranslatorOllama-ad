@@ -55,7 +55,9 @@ class BookBuilderAgent:
             "book_topic": settings.BOOK_TOPIC,
             "prompt": TRANSLATION_PROMPT,
             "glossary": load_glossary(settings.GLOSSARY_PATH),
-            "engine_revision": 3,
+            "engine_revision": 4,
+            "segment_chars": settings.TRANSLATION_SEGMENT_CHARS,
+            "context_chars": settings.TRANSLATION_CONTEXT_CHARS,
             "temperature": settings.TEMPERATURE,
             "remote_temperature": settings.DEEPSEEK_TEMPERATURE,
             "top_p": settings.TOP_P,
@@ -97,7 +99,7 @@ class BookBuilderAgent:
             if progress_callback:
                 progress_callback(page_num, total, "در حال ترجمه...")
                 
-            context = translate_page_elements(page, context, use_api=use_api)
+            context = translate_page_elements(page, context, use_api=use_api, cancelled=cancelled)
             self.store.save_page(page)
             if any(not block_ready(el) for el in page.elements):
                 raise RuntimeError(f'Translation incomplete on page {page_num}; retry to resume')

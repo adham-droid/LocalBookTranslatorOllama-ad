@@ -68,3 +68,9 @@
 
 - CI run 48027370087: Linux jobs passed; both Windows jobs failed when printing a Unicode warning to a strict CP1252 stream. Fix diagnostic and streaming display with encoding-aware output; preserve original Unicode model result and UTF-8 web output. Do not relax stream completion validation or force the CI encoding to hide the failure.
 - Add three regression tests covering strict CP1252, Unicode writers and complete/incomplete Persian model streams. New CI result pending.
+
+## Phase 3C — 2026-12-08
+
+- Verify corrective CI run 48027875517 succeeded in all four environments.
+- Add conservative bounded text segmentation, protected code/math regions, bounded rolling translation context and cancellation checks between requests. Reject incomplete blocks; retain local-first dispatch and cache behavior. Include budgets in checkpoint identity.
+- Add six regression tests. Character budgets are not token limits; no semantic chapter benchmark or export adapters yet.

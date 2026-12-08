@@ -586,7 +586,8 @@ async def _bg_retry_block(n, order, revision):
         check_revision(el, revision, SOURCE_LANGUAGE, TARGET_LANGUAGE)
         context = previous_context(pages, n, order, core.extract_last_paragraph)
         result = await asyncio.to_thread(core.translate_page_result, el.content, context,
-                                         use_api=False, bypass_cache=True)
+                                         use_api=False, bypass_cache=True,
+                                         cancelled=lambda: manager.cancel_requested)
         if manager.cancel_requested:
             raise RuntimeError("ترجمه مجدد متوقف شد.")
         if not result.ok:

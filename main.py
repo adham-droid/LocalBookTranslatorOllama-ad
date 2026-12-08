@@ -24,6 +24,7 @@ from offline_policy import require_loopback, require_local_model
 from translation_memory import load_glossary, glossary_context, memory_key, TranslationMemory
 import sqlite3
 from console_output import safe_print as print
+from translation_segments import translate_segments, bounded_context
 
 from config import (
     PROJECT_NAME,
@@ -328,7 +329,7 @@ def build_translation_prompt(text, context=""):
     )
     return prompt + glossary_context(text, load_glossary(runtime_config.GLOSSARY_PATH))
 
-def translate_page_result(text, context="", use_api=False, *, bypass_cache=False):
+def _translate_single_result(text, context="", use_api=False, *, bypass_cache=False):
     engine = "deepseek" if use_api else "ollama"
     if not text:
         return TranslationResult(FAILED_TRANSLATION, engine, "", False)
@@ -363,6 +364,20 @@ def translate_page_result(text, context="", use_api=False, *, bypass_cache=False
         except (OSError, sqlite3.Error):
             logger.warning("Local translation cache write failed")
     return result
+
+def translate_page_result(text, context="", use_api=False, *, bypass_cache=False, cancelled=lambda: False):
+    engine = "deepseek" if use_api else "ollama"
+    if not text or not text.strip():
+        return TranslationResult(FAILED_TRANSLATION, engine, "", False)
+    if use_api and not runtime_config.CLOUD_ENABLED:
+        return TranslationResult(FAILED_TRANSLATION, engine, "", False)
+    if text == EMPTY_PAGE_TEXT:
+        return _translate_single_result(text, context, use_api, bypass_cache=bypass_cache)
+    return translate_segments(
+        text, context, limit=runtime_config.TRANSLATION_SEGMENT_CHARS,
+        context_limit=runtime_config.TRANSLATION_CONTEXT_CHARS if runtime_config.USE_CONTEXT else 0,
+        engine=engine, cancelled=cancelled, failure_marker=FAILED_TRANSLATION,
+        call=lambda part, prior: _translate_single_result(part, prior, use_api, bypass_cache=bypass_cache))
 
 def translate_page(text, context="", use_api=False):
     return translate_page_result(text, context, use_api).text
