@@ -15,6 +15,9 @@
 
   <div id="config-warning" class="alert alert-warn hidden"></div>
 
+  <p id="model-inventory-status" role="status">در حال بررسی مدل‌های محلی…</p>
+  <datalist id="installed-models"></datalist>
+  <a href="/diagnostics" class="btn btn-secondary">بررسی آمادگی سیستم</a>
   <form id="config-form" autocomplete="off">
     <div class="form-grid">
       <label for="f-book-title">عنوان کتاب</label>
@@ -30,13 +33,13 @@
       <input id="f-target-lang" name="target_language" type="text" />
 
       <label for="f-ocr-model">مدل OCR</label>
-      <input id="f-ocr-model" name="ocr_model" type="text" />
+      <input id="f-ocr-model" name="ocr_model" type="text" list="installed-models" />
 
       <label for="f-translate-model">مدل ترجمه</label>
-      <input id="f-translate-model" name="translate_model" type="text" />
+      <input id="f-translate-model" name="translate_model" type="text" list="installed-models" />
 
       <label for="f-backup-model">مدل پشتیبان</label>
-      <input id="f-backup-model" name="backup_model" type="text" />
+      <input id="f-backup-model" name="backup_model" type="text" list="installed-models" />
 
       <label>کلید DeepSeek API</label>
       <p class="hint">حالت ابری به‌صورت پیش‌فرض خاموش است. فقط با BOOK_TRANSLATOR_ENABLE_CLOUD=1 و کلید DEEPSEEK_API_KEY هنگام اجرا فعال می‌شود. برای کار آفلاین هیچ کلیدی لازم نیست.</p>
@@ -47,3 +50,5 @@
 </section>
 
 {% endblock %}
+
+{% block scripts %}<script src="/static/model_inventory.js"></script>{% endblock %}

@@ -57,6 +57,8 @@ from translation_memory import load_glossary, save_glossary, TranslationMemory
 from book_agent.review import (review_report, update_review, find_block, check_revision,
     previous_context, render_reviewed_draft)
 from project_library import list_projects, create_project
+from local_diagnostics import query_inventory, model_readiness, system_info
+from offline_policy import require_local_model
 
 @asynccontextmanager
 async def lifespan(app):
@@ -522,7 +524,7 @@ async def api_health():
     except: pass
 
     return {
-        "ollama": core.check_ollama(),
+        "ollama": await asyncio.to_thread(core.check_ollama),
         "images": len(_list_images()),
         "ocr_pages": _count_pages(OCR_FULL_FILE),
         "translated_pages": _count_pages(TRANSLATION_FULL_FILE),
@@ -543,6 +545,21 @@ async def index(request: Request):
         "workspace_id": WORKSPACE_ID, "ocr_download": OCR_FULL_FILE.name,
         "translation_download": TRANSLATION_FULL_FILE.name,
     })
+
+@app.get("/diagnostics", response_class=HTMLResponse)
+async def diagnostics_page(request: Request):
+    return templates.TemplateResponse(request=request, name="diagnostics.html", context={
+        "project_name": PROJECT_NAME, "version": VERSION,
+    })
+
+@app.get("/api/diagnostics")
+async def api_diagnostics():
+    inventory = await asyncio.to_thread(query_inventory)
+    return {**inventory, "system": system_info(WORKSPACE_DIR),
+            "configured": model_readiness(inventory["models"],
+                {"ocr": OCR_MODEL, "translate": TRANSLATE_MODEL, "backup": BACKUP_MODEL},
+                inventory["reachable"]),
+            "cloud_enabled": CLOUD_ENABLED, "running": manager.is_running}
 
 @app.get("/review", response_class=HTMLResponse)
 async def review_page(request: Request):
@@ -722,6 +739,9 @@ async def api_config_save(payload: dict):
     if manager.is_running:
         raise HTTPException(409, "یک عملیات در حال اجراست.")
     try:
+        for field in ("ocr_model", "translate_model", "backup_model"):
+            if field in payload:
+                require_local_model(payload[field])
         save_settings(SETTINGS_PATH, payload)
     except (ValueError, TypeError):
         raise HTTPException(400, "تنظیمات نامعتبر است.")

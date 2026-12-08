@@ -1,0 +1,16 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
+{% extends "base.html" %}
+{% block page_id %}diagnostics{% endblock %}
+{% block title %}آمادگی سیستم — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2 class="card-title">آمادگی سیستم و مدل‌های محلی</h2>
+  <p class="hint">این بررسی فقط از سیستم و سرویس محلی اطلاعات می‌خواند. هیچ مدل یا بسته‌ای دانلود نمی‌شود. وجود مدل در فهرست به معنی سازگاری قطعی با OCR یا ترجمه و کافی بودن RAM/VRAM نیست.</p>
+  <button id="diagnostics-refresh" class="btn btn-primary">بررسی مجدد</button>
+  <p id="diagnostics-message" role="status" aria-live="polite"></p>
+  <dl id="diagnostics-system" class="kv"></dl>
+</section>
+<section class="card"><h2 class="card-title">مدل‌های تنظیم‌شده</h2><div id="diagnostics-configured"></div><a href="/config-editor" class="btn btn-secondary">انتخاب مدل در تنظیمات</a></section>
+<section class="card"><h2 class="card-title">مدل‌های شناسایی‌شده Ollama</h2><div id="diagnostics-models"></div></section>
+{% endblock %}
+{% block scripts %}<script src="/static/diagnostics.js"></script>{% endblock %}

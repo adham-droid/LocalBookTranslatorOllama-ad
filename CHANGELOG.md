@@ -86,3 +86,9 @@
 - Verify all four Phase 4A CI jobs succeeded (run 48140980284).
 - Add local direct PDF with configurable paper, margins, text size, RTL layout, images, physical page numbering and bookmarks using existing PyMuPDF. Capture export assets before threaded rendering.
 - Add four PDF integration tests. Pinned dependency CI and visual validation still pending; no installer release.
+
+## Phase 4C (local readiness) — 2026-12-08
+
+- Verify Phase 4B CI run 48142397756 succeeded in all four environments.
+- Add local model inventory and system readiness page; model suggestions in settings; distinguish unavailable inventory from missing model. No automatic download. Add four diagnostics tests.
+- Remove inherited online dependency installation from start.bat. Offline installer uses a local venv, wheel-only no-index install and import/dependency checks. Keep existing wheel bundles unchanged. Windows batch execution and real disconnected installation still unverified.
