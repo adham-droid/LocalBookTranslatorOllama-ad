@@ -74,3 +74,9 @@
 - Verify corrective CI run 48027875517 succeeded in all four environments.
 - Add conservative bounded text segmentation, protected code/math regions, bounded rolling translation context and cancellation checks between requests. Reject incomplete blocks; retain local-first dispatch and cache behavior. Include budgets in checkpoint identity.
 - Add six regression tests. Character budgets are not token limits; no semantic chapter benchmark or export adapters yet.
+
+## Phase 4A — 2026-12-08
+
+- Replace Book Builder placeholder with offline export UI. Add self-contained HTML, basic EPUB 3 and editable OOXML DOCX with embedded images and RTL support; local browser print-to-PDF workflow (not native PDF generator).
+- Validate completeness, language identity and asset availability; optionally require all text blocks to be human-reviewed. Do not modify source records. No new package dependencies.
+- Add four integration tests for output structures, Unicode, asset embedding and rejection of incomplete data. Full Word/reader visual validation, EPUBCheck, native PDF generation and real offline machine testing remain open.

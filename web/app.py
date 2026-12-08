@@ -990,6 +990,25 @@ async def api_get_asset(filename: str):
 async def api_book_builder_stream():
     return await api_translate_stream(engine="ollama")
 
+@app.get("/api/export/{fmt}")
+async def api_export(fmt: str, require_review: bool = False):
+    from book_agent.exporter import export_book, EXPORT_TYPES
+    if fmt not in EXPORT_TYPES:
+        raise HTTPException(400, "فرمت خروجی نامعتبر است.")
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    store = StructuredStore(OUTPUT_DIR)
+    try:
+        pages = load_pages(store)
+        assert_source_matches(pages, OCR_FULL_FILE)
+        # Snapshot is taken before yielding; no output files or source records are modified.
+        data = await asyncio.to_thread(export_book, fmt, pages, store.assets_dir, BOOK_TITLE,
+                                       SOURCE_LANGUAGE, TARGET_LANGUAGE, require_review)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(409, str(exc)) from exc
+    return Response(content=data, media_type=EXPORT_TYPES[fmt],
+                    headers={"Content-Disposition": f'attachment; filename="translated-book.{fmt}"'})
+
 @app.get("/book-builder", response_class=HTMLResponse)
 async def book_builder_page(request: Request):
     return templates.TemplateResponse(
