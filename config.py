@@ -1,3 +1,4 @@
+# Fork modification 2026-12-08; GPL-3.0.
 """
 =====================================================
 Book Translator AI
@@ -6,6 +7,8 @@ Configuration File
 فقط تنظیمات پروژه
 """
 import re
+import os
+from local_settings import load_settings
 
 def safe_filename(name):
     return re.sub(r'[\\/*?:"<>|]', "_", name).strip()
@@ -37,6 +40,12 @@ TARGET_LANGUAGE = "Persian"
 # =====================================================
 
 BASE_DIR = Path(__file__).parent
+SETTINGS_PATH = BASE_DIR / 'settings.local.json'
+_local = load_settings(SETTINGS_PATH)
+BOOK_TITLE = _local.get('book_title', BOOK_TITLE)
+BOOK_TOPIC = _local.get('book_topic', BOOK_TOPIC)
+SOURCE_LANGUAGE = _local.get('source_language', SOURCE_LANGUAGE)
+TARGET_LANGUAGE = _local.get('target_language', TARGET_LANGUAGE)
 
 INPUT_DIR = BASE_DIR / "input"
 
@@ -99,6 +108,9 @@ OCR_MODEL =  "deepseek-ocr:3b"  #"glm-ocr:latest"  "deepseek-ocr:latest"
 TRANSLATE_MODEL = "gemma4Translate:latest" #"translategemma:4b "   "Gemma4:26b" #"gpt-oss:20B"
 
 BACKUP_MODEL ="translategemma:4b" #Gemma4:latest " #"translategemma:4b " 
+OCR_MODEL = _local.get('ocr_model', OCR_MODEL)
+TRANSLATE_MODEL = _local.get('translate_model', TRANSLATE_MODEL)
+BACKUP_MODEL = _local.get('backup_model', BACKUP_MODEL)
 
 # =====================================================
 # Retry
@@ -170,7 +182,7 @@ SAVE_MARKDOWN = True
 # DeepSeek API (برای ترجمه)
 # =====================================================
 
-DEEPSEEK_API_KEY = "sk-Your Api Key here"  # کلید API خود را اینجا وارد کنید
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
 DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
 DEEPSEEK_MODEL = "deepseek-v4-pro"  # یا "deepseek-reasoner" برای مدل استدلالی
 DEEPSEEK_MAX_TOKENS = 8000

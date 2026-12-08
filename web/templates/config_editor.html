@@ -1,3 +1,4 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
 {% extends "base.html" %}
 {% block page_id %}config{% endblock %}
 {% block title %}تنظیمات — {{ project_name }}{% endblock %}
@@ -5,7 +6,7 @@
 {% block content %}
 <section class="card">
   <div class="editor-header">
-    <h2 class="card-title">⚙️ ویرایش تنظیمات (config.py)</h2>
+    <h2 class="card-title">⚙️ ویرایش تنظیمات محلی</h2>
     <div class="actions">
       <button id="btn-reset-form" class="btn btn-secondary" type="button">↩️ بازگردانی</button>
       <button id="btn-save-config" class="btn btn-primary" type="button">💾 ذخیره</button>
@@ -37,24 +38,12 @@
       <label for="f-backup-model">مدل پشتیبان</label>
       <input id="f-backup-model" name="backup_model" type="text" />
 
-      <label for="f-deepseek-key">کلید DeepSeek API</label>
-      <div class="input-with-toggle">
-        <input id="f-deepseek-key" name="deepseek_api_key" type="password" placeholder="برای تغییر، مقدار جدید وارد کنید. خالی = بدون تغییر" />
-        <button type="button" id="btn-toggle-key" class="icon-btn" title="نمایش/مخفی">👁</button>
-      </div>
+      <label>کلید DeepSeek API</label>
+      <p class="hint">کلید فقط از متغیر محیطی DEEPSEEK_API_KEY خوانده می‌شود. برای تغییر کلید، برنامه را مجدداً اجرا کنید.</p>
     </div>
 
     <p class="hint">پس از ذخیره، تنظیمات به‌صورت خودکار در سرور بارگذاری مجدد می‌شوند و صفحه داشبورد به‌روز خواهد شد.</p>
   </form>
 </section>
 
-<section class="card">
-  <h2 class="card-title">📄 ویرایش خام فایل config.py</h2>
-  <p class="hint">برای تغییرات پیشرفته. محتوا قبل از ذخیره از نظر نحوی اعتبارسنجی می‌شود.</p>
-  <textarea id="config-raw" class="editor" spellcheck="false"></textarea>
-  <div class="actions" style="margin-top:12px;">
-    <button id="btn-raw-reload" class="btn btn-secondary" type="button">🔄 بازخوانی</button>
-    <button id="btn-raw-save" class="btn btn-primary" type="button">💾 ذخیره فایل خام</button>
-  </div>
-</section>
 {% endblock %}

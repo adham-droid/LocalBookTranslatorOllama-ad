@@ -1,3 +1,4 @@
+# Fork modification 2026-12-08; GPL-3.0.
 """
 مدیریت ذخیره و بازیابی داده‌های ساختاریافته (JSON)
 """
@@ -30,6 +31,7 @@ class StructuredStore:
             logger.error(f"Failed to save page {page.page_number}: {e}")
             if tmp_path.exists():
                 tmp_path.unlink()
+            raise
 
     def load_page(self, page_number: int) -> Page | None:
         """خواندن اطلاعات یک صفحه"""

@@ -1,3 +1,4 @@
+# Fork modification 2026-12-08; GPL-3.0.
 """
 Book Translator AI — Web UI (FastAPI)
 Background Task Manager Version
@@ -22,6 +23,9 @@ from fastapi.responses import (
     HTMLResponse, StreamingResponse, FileResponse, JSONResponse, PlainTextResponse,
 )
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from local_settings import atomic_text, save_settings
+from config import SETTINGS_PATH
 from fastapi.templating import Jinja2Templates
 
 from config import (
@@ -48,6 +52,22 @@ from book_agent.agent import BookBuilderAgent
 CONFIG_PATH = PROJECT_ROOT / "config.py"
 
 app = FastAPI(title=f"{PROJECT_NAME} Web UI", version=VERSION)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
+
+@app.middleware("http")
+async def local_request_boundary(request: Request, call_next):
+    # Reject browser cross-site requests, including GET endpoints which start jobs.
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        return JSONResponse({"detail": "Cross-site request rejected"}, status_code=403)
+    origin = request.headers.get("origin")
+    if origin and origin != str(request.base_url).rstrip("/"):
+        return JSONResponse({"detail": "Origin rejected"}, status_code=403)
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 BASE = Path(__file__).resolve().parent
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
@@ -155,21 +175,6 @@ def _reload_config_modules() -> None:
         globals()[name] = getattr(config_module, name)
     globals()["safe_filename"] = config_module.safe_filename
     globals()["core"] = main_module
-
-def _replace_string_var(content: str, var_name: str, new_value: str) -> str:
-    literal = json.dumps(new_value, ensure_ascii=False)
-    pattern = re.compile(rf'^(\s*{re.escape(var_name)}\s*=\s*)("(?:[^"\\]|\\.)*")', re.MULTILINE)
-    new_content, n = pattern.subn(lambda m: f"{m.group(1)}{literal}", content, count=1)
-    if n == 0: raise ValueError(f"متغیر {var_name} در config.py پیدا نشد")
-    return new_content
-
-def _replace_triple_quoted_var(content: str, var_name: str, new_value: str) -> str:
-    if '"""' in new_value: raise ValueError(f"مقدار {var_name} نباید شامل \"\"\" باشد")
-    pattern = re.compile(rf'({re.escape(var_name)}\s*=\s*)"""(.*?)"""', re.DOTALL)
-    new_content, n = pattern.subn(lambda m: f'{m.group(1)}"""{new_value}"""', content, count=1)
-    if n == 0: raise ValueError(f"متغیر {var_name} در config.py پیدا نشد")
-    return new_content
-
 
 class _AsyncQueueWriter(io.TextIOBase):
     def __init__(self, loop: asyncio.AbstractEventLoop, q: asyncio.Queue):
@@ -299,12 +304,18 @@ async def _bg_run_pdf_convert():
                 # اجرای تبدیل در ترد جداگانه
                 res = await loop.run_in_executor(None, pdf_to_images, pdf_path, INPUT_DIR, 300, "png", start_num, True)
                 start_num += len(res)
-                # پاک کردن فایل PDF پس از تبدیل موفقیت‌آمیز
-                pdf_path.unlink()
+                # Preserve the uploaded source without reprocessing it on the next run.
+                import uuid
+                originals = INPUT_DIR / "originals"
+                originals.mkdir(exist_ok=True)
+                archived = originals / (uuid.uuid4().hex + "_" + pdf_path.name)
+                pdf_path.rename(archived)
             except Exception as e:
                 await manager.broadcast({"type": "error", "message": f"خطا در تبدیل {pdf_path.name}: {e}"})
                 return
                 
+        if manager.cancel_requested:
+            raise RuntimeError("توسط کاربر متوقف شد.")
         await manager.broadcast({"type": "done", "output": "تبدیل PDF با موفقیت انجام شد."})
     except Exception as e:
         await manager.broadcast({"type": "error", "message": str(e)})
@@ -337,7 +348,7 @@ async def _bg_run_translate(use_api: bool):
             
         def run_agent():
             try:
-                res = agent.run(progress_callback=progress_cb, use_api=use_api)
+                res = agent.run(progress_callback=progress_cb, use_api=use_api, cancelled=lambda: manager.cancel_requested)
                 # کپی کردن خروجی به فایل ترجمه اصلی برای سازگاری با UIهای قبلی
                 import shutil
                 shutil.copy(res, TRANSLATION_FULL_FILE)
@@ -350,11 +361,8 @@ async def _bg_run_translate(use_api: bool):
         threading.Thread(target=run_agent).start()
         
         while True:
-            if manager.cancel_requested:
-                await manager.broadcast({"type": "error", "message": "توسط کاربر متوقف شد."})
-                break
             try:
-                ev = q.get(timeout=1.0)
+                ev = await asyncio.to_thread(q.get, True, 1.0)
                 if ev is None: break
                 await manager.broadcast(ev)
             except queue.Empty:
@@ -401,7 +409,10 @@ async def api_ocr_stream():
 @app.get("/api/translate/stream")
 async def api_translate_stream(engine: str = "ollama"):
     use_api = engine == "deepseek"
-    if use_api and not _deepseek_configured(): use_api = False
+    if engine not in ("ollama", "deepseek"):
+        raise HTTPException(400, "موتور نامعتبر است.")
+    if use_api and not _deepseek_configured():
+        raise HTTPException(400, "کلید DeepSeek تنظیم نشده است.")
 
     if not manager.is_running:
         if not use_api and not core.check_ollama():
@@ -422,18 +433,26 @@ async def api_task_stop():
     
 @app.post("/api/upload-pdf")
 async def api_upload_pdf(file: UploadFile = File(...)):
-    raw_name = Path(file.filename).name
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    raw_name = Path(file.filename or '').name
     if not raw_name.lower().endswith(".pdf"):
         raise HTTPException(400, "فقط فایل‌های PDF مجاز هستند.")
         
     safe = safe_filename(raw_name)
     dest = INPUT_DIR / safe
     
-    content = await file.read()
+    content = await file.read(50 * 1024 * 1024 + 1)
     if len(content) > 50 * 1024 * 1024: # 50MB limit
         raise HTTPException(400, "حجم فایل PDF نباید بیشتر از 50 مگابایت باشد.")
         
-    dest.write_bytes(content)
+    if not content.startswith(b'%PDF-'):
+        raise HTTPException(400, "محتوای PDF نامعتبر است.")
+    try:
+        with dest.open('xb') as stream:
+            stream.write(content)
+    except FileExistsError:
+        raise HTTPException(409, "فایل با این نام موجود است.")
     return {"ok": True, "filename": safe}
 
 @app.get("/api/convert-pdf/stream")
@@ -502,46 +521,19 @@ async def api_config():
 
 @app.post("/api/config/save")
 async def api_config_save(payload: dict):
-    if manager.is_running: raise HTTPException(409, "یک عملیات در حال اجراست.")
-    if not CONFIG_PATH.exists(): raise HTTPException(500, "فایل config.py پیدا نشد")
-    content = CONFIG_PATH.read_text(encoding="utf-8")
-    original = content
-    changed = []
-    for var, key in [("BOOK_TITLE", "book_title"), ("SOURCE_LANGUAGE", "source_language"), ("TARGET_LANGUAGE", "target_language"), ("OCR_MODEL", "ocr_model"), ("TRANSLATE_MODEL", "translate_model"), ("BACKUP_MODEL", "backup_model")]:
-        val = payload.get(key)
-        if val and str(val).strip():
-            content = _replace_string_var(content, var, str(val).strip())
-            changed.append(var)
-    if payload.get("book_topic"): 
-        content = _replace_triple_quoted_var(content, "BOOK_TOPIC", str(payload["book_topic"]).strip())
-        changed.append("BOOK_TOPIC")
-    if payload.get("deepseek_api_key"):
-        content = _replace_string_var(content, "DEEPSEEK_API_KEY", str(payload["deepseek_api_key"]).strip())
-        changed.append("DEEPSEEK_API_KEY")
-    if content == original: return {"ok": True, "changed": [], "message": "تغییری اعمال نشد."}
-    try: compile(content, str(CONFIG_PATH), "exec")
-    except SyntaxError as exc: raise HTTPException(400, f"خطای نحوی: {exc}")
-    CONFIG_PATH.write_text(content, encoding="utf-8")
-    try: _reload_config_modules()
-    except Exception as exc: raise HTTPException(500, f"ذخیره شد اما reload ناموفق: {exc}")
-    return {"ok": True, "changed": changed, "message": "تنظیمات ذخیره و بارگذاری شد."}
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    try:
+        save_settings(SETTINGS_PATH, payload)
+    except (ValueError, TypeError):
+        raise HTTPException(400, "تنظیمات نامعتبر است.")
+    _reload_config_modules()
+    return {"ok": True, "message": "تنظیمات ذخیره و بارگذاری شد."}
 
 @app.get("/api/config/raw")
-async def api_config_raw_get():
-    if not CONFIG_PATH.exists(): raise HTTPException(500, "فایل پیدا نشد")
-    return {"content": CONFIG_PATH.read_text(encoding="utf-8")}
-
 @app.post("/api/config/raw")
-async def api_config_raw_save(payload: dict):
-    if manager.is_running: raise HTTPException(409, "یک عملیات در حال اجراست.")
-    content = payload.get("content", "")
-    if not content.strip(): raise HTTPException(400, "محتوا خالی است")
-    try: compile(content, str(CONFIG_PATH), "exec")
-    except SyntaxError as exc: raise HTTPException(400, f"خطای نحوی: {exc}")
-    CONFIG_PATH.write_text(content, encoding="utf-8")
-    try: _reload_config_modules()
-    except Exception as exc: raise HTTPException(500, f"ذخیره شد اما reload ناموفق: {exc}")
-    return {"ok": True, "message": "فایل ذخیره و reload شد."}
+async def api_config_raw_disabled():
+    raise HTTPException(410, "ویرایش خام Python غیرفعال است.")
 
 @app.get("/api/images")
 async def api_images():
@@ -551,6 +543,8 @@ MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 @app.post("/api/upload")
 async def api_upload(files: list[UploadFile] = File(...)):
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
     saved, rejected = [], []
     for f in files:
         if not f.filename: continue
@@ -562,11 +556,19 @@ async def api_upload(files: list[UploadFile] = File(...)):
         if ".." in safe or "/" in safe or "\\" in safe:
             rejected.append(f"{raw_name} (نام نامعتبر)")
             continue
-        content = await f.read()
+        content = await f.read(MAX_UPLOAD_BYTES + 1)
         if len(content) > MAX_UPLOAD_BYTES:
             rejected.append(f"{raw_name} (بیش از ۲۰ مگابایت)")
             continue
-        (INPUT_DIR / safe).write_bytes(content)
+        try:
+            from PIL import Image
+            with Image.open(io.BytesIO(content)) as image:
+                image.verify()
+            with (INPUT_DIR / safe).open("xb") as stream:
+                stream.write(content)
+        except (OSError, ValueError, Image.DecompressionBombError):
+            rejected.append(f"{raw_name} (فایل نامعتبر یا نام تکراری)")
+            continue
         saved.append(safe)
     return {"saved": saved, "rejected": rejected}
 
@@ -812,7 +814,7 @@ async def api_book_builder_stream():
             
         def run_agent():
             try:
-                res = agent.run(progress_callback=progress_cb)
+                res = agent.run(progress_callback=progress_cb, cancelled=lambda: manager.cancel_requested)
                 q.put({"type": "done", "output": str(res)})
             except Exception as e:
                 q.put({"type": "error", "message": str(e)})
@@ -825,7 +827,7 @@ async def api_book_builder_stream():
         try:
             while True:
                 try:
-                    ev = q.get(timeout=1.0)
+                    ev = await asyncio.to_thread(q.get, True, 1.0)
                     if ev is None:
                         break
                     yield sse_event(ev)

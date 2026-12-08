@@ -24,3 +24,7 @@ secrets/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local non-executable settings
+/settings.local.json
+/.settings.local.json.*

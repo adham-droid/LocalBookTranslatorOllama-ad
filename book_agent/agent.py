@@ -1,9 +1,11 @@
+# Fork modification 2026-12-08; GPL-3.0.
 """
 ایجنت اصلی ساخت کتاب
 """
 import json
 import logging
 from pathlib import Path
+from local_settings import atomic_text
 from grounding.structured_store import StructuredStore
 from grounding.schema import Page
 from .translator import translate_page_elements
@@ -28,10 +30,9 @@ class BookBuilderAgent:
         return {"last_page": 0, "context": ""}
 
     def _save_checkpoint(self):
-        with open(self.checkpoint_file, "w", encoding="utf-8") as f:
-            json.dump(self.checkpoint, f, ensure_ascii=False, indent=4)
+        atomic_text(self.checkpoint_file, json.dumps(self.checkpoint, ensure_ascii=False, indent=4))
 
-    def run(self, progress_callback=None, use_api: bool = False) -> Path:
+    def run(self, progress_callback=None, use_api: bool = False, cancelled=lambda: False) -> Path:
         pages_list = self.store.list_pages()
         if not pages_list:
             raise ValueError("هیچ صفحه ساختاریافته‌ای پیدا نشد.")
@@ -49,17 +50,23 @@ class BookBuilderAgent:
 
         # مرحله ۱: ترجمه
         for i in range(start_page_idx, total):
+            if cancelled():
+                raise RuntimeError('Translation cancelled')
             page_num = pages_list[i]
             page = self.store.load_page(page_num)
             
             if not page:
-                continue
+                raise RuntimeError(f'Missing or unreadable page {page_num}')
                 
             if progress_callback:
                 progress_callback(page_num, total, "در حال ترجمه...")
                 
             context = translate_page_elements(page, context, use_api=use_api)
             self.store.save_page(page)
+            if any(el.status == 'failed' for el in page.elements):
+                raise RuntimeError(f'Translation incomplete on page {page_num}; retry to resume')
+            if cancelled():
+                raise RuntimeError('Translation cancelled')
             
             self.checkpoint["last_page"] = page_num
             self.checkpoint["context"] = context
@@ -69,18 +76,25 @@ class BookBuilderAgent:
         if progress_callback:
             progress_callback(0, 1, "در حال ساخت فایل نهایی...")
             
+        if cancelled():
+            raise RuntimeError('Translation cancelled')
         final_md = []
         final_md.append(f"# {self.store.load_page(pages_list[0]).image_filename}\n") # عنوان موقت
         
         for page_num in pages_list:
             page = self.store.load_page(page_num)
+            if not page or any(el.status == "failed" for el in page.elements):
+                self.checkpoint_file.unlink(missing_ok=True)
+                raise RuntimeError(f"Page {page_num} incomplete; restart translation")
             final_md.append(f"<!-- Page {page_num} -->")
             final_md.append(compose_page_to_markdown(page))
             final_md.append("\n---\n")
             
         final_content = "\n".join(final_md)
         out_path = self.output_dir / "final_book.md"
-        out_path.write_text(final_content, encoding="utf-8")
+        if cancelled():
+            raise RuntimeError("Translation cancelled")
+        atomic_text(out_path, final_content)
         
         # ریست کردن چک‌پوینت بعد از اتمام موفقیت‌آمیز
         self.checkpoint_file.unlink(missing_ok=True)

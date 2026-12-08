@@ -1,3 +1,4 @@
+// Fork modification 2026-12-08; GPL-3.0.
 /* =========================================================
    Book Translator AI — Web UI helpers (Unified Version)
    ========================================================= */
@@ -584,7 +585,6 @@ if (document.body.dataset.page === "view") {
    ========================================================= */
 if (document.body.dataset.page === "config") {
   const form = document.getElementById("config-form");
-  const raw = document.getElementById("config-raw");
   const warnBox = document.getElementById("config-warning");
 
   const FIELDS = ["book_title", "book_topic", "source_language", "target_language", "ocr_model", "translate_model", "backup_model"];
@@ -594,24 +594,13 @@ if (document.body.dataset.page === "config") {
       const r = await fetch("/api/config");
       const data = await r.json();
       for (const f of FIELDS) if (form[f]) form[f].value = data[f] || "";
-      if (form.deepseek_api_key) form.deepseek_api_key.value = "";
       warnBox.classList.add("hidden");
     } catch (e) { toast("خطا در بارگذاری تنظیمات", "error"); }
-  }
-
-  async function loadRaw() {
-    try {
-      const r = await fetch("/api/config/raw");
-      if (!r.ok) throw new Error();
-      const data = await r.json();
-      raw.value = data.content || "";
-    } catch (e) { raw.value = "# خطا در بارگذاری"; }
   }
 
   document.getElementById("btn-save-config").addEventListener("click", async () => {
     const payload = {};
     for (const f of FIELDS) payload[f] = form[f].value;
-    if (form.deepseek_api_key.value.trim()) payload.deepseek_api_key = form.deepseek_api_key.value.trim();
 
     const btn = document.getElementById("btn-save-config");
     btn.disabled = true;
@@ -620,26 +609,10 @@ if (document.body.dataset.page === "config") {
       const data = await r.json();
       if (!r.ok) throw new Error(data.detail || "خطا");
       toast(data.message, "ok", 5000);
-      await loadConfig(); await loadRaw();
-    } catch (e) { toast(`خطا: ${e.message || e}`, "error"); } finally { btn.disabled = false; }
-  });
-
-  document.getElementById("btn-reset-form").addEventListener("click", loadConfig);
-  document.getElementById("btn-toggle-key").addEventListener("click", () => {
-    const f = form.deepseek_api_key; f.type = f.type === "password" ? "text" : "password";
-  });
-
-  document.getElementById("btn-raw-reload").addEventListener("click", loadRaw);
-  document.getElementById("btn-raw-save").addEventListener("click", async () => {
-    const btn = document.getElementById("btn-raw-save");
-    btn.disabled = true;
-    try {
-      const r = await fetch("/api/config/raw", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: raw.value }) });
-      if (!r.ok) throw new Error((await r.json()).detail || "خطا");
-      toast("فایل خام ذخیره شد", "ok");
       await loadConfig();
     } catch (e) { toast(`خطا: ${e.message || e}`, "error"); } finally { btn.disabled = false; }
   });
 
-  loadConfig(); loadRaw();
+  document.getElementById("btn-reset-form").addEventListener("click", loadConfig);
+  loadConfig();
 }
