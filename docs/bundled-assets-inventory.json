@@ -1,0 +1,1056 @@
+{
+  "baseline": "f8ab31bd3537fc93270b4378f22f8491968469f5",
+  "scope": "Tracked wheels, vendored frontend files and selected binary assets; Git blob IDs are not independently verified artifact SHA-256 checksums. Not a complete SBOM or license verification.",
+  "entries": [
+    {
+      "path": "Icon.ico",
+      "git_blob_sha": "4c7263608ea6c98b50e9882e5b8d581ba03d29a3",
+      "size_bytes": 4286,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/certifi-2026.6.17-py3-none-any.whl",
+      "git_blob_sha": "68a8d8924da29274a6d989c6d5ebd8de30b278c8",
+      "size_bytes": 133289,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/charset_normalizer-3.4.7-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "3ce70192bf25cbfffc077d6fd75b6ee8a6953406",
+      "size_bytes": 159174,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/charset_normalizer-3.4.9-cp311-cp311-win_amd64.whl",
+      "git_blob_sha": "9592d2f22c5f6ecefe60d4c82b75d12259b405de",
+      "size_bytes": 161410,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/charset_normalizer-3.4.9-cp312-cp312-win_amd64.whl",
+      "git_blob_sha": "ccaea0b8662a5fb93703f20272087c26514b39ef",
+      "size_bytes": 162557,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/charset_normalizer-3.4.9-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "fc3fa0e627fb0ebb4d74ab7144b9889a7943dcae",
+      "size_bytes": 161947,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/charset_normalizer-3.4.9-cp314-cp314-win_amd64.whl",
+      "git_blob_sha": "61a12b37cc1aff8aaa67122625817e5c7481b5c7",
+      "size_bytes": 162796,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/idna-3.18-py3-none-any.whl",
+      "git_blob_sha": "57a9e8447f74422c7f07ebed77d97232d309a4a1",
+      "size_bytes": 65455,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/requests-2.34.2-py3-none-any.whl",
+      "git_blob_sha": "fb4b8a784ed31b7ac9ceed27ca63d057237503d9",
+      "size_bytes": 73075,
+      "review": "pending"
+    },
+    {
+      "path": "requests_offline/packages/urllib3-2.7.0-py3-none-any.whl",
+      "git_blob_sha": "1400ec630fc39760d8f65597849f174f5453c1cc",
+      "size_bytes": 131087,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/PyMuPDF-1.24.14-cp39-abi3-win_amd64.whl",
+      "git_blob_sha": "c3aef4a31f12b8728c2080d19215f946479d80f4",
+      "size_bytes": 16257645,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/aiofiles-24.1.0-py3-none-any.whl",
+      "git_blob_sha": "6aa8977e248c8241616b7c951ce2bae7708a7f9b",
+      "size_bytes": 15896,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/aiofiles-25.1.0-py3-none-any.whl",
+      "git_blob_sha": "e0d06a8362154feea7c1cbdc6f05c28db4a38880",
+      "size_bytes": 14668,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/annotated_doc-0.0.6-py3-none-any.whl",
+      "git_blob_sha": "1ef08af0cd49745c8b57fae02d5c0ce7c21b7c10",
+      "size_bytes": 5293,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/annotated_types-0.8.0-py3-none-any.whl",
+      "git_blob_sha": "d1492e7480e6c61ee5fef36775ca1d64217d26e8",
+      "size_bytes": 13427,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/anyio-4.16.0-py3-none-any.whl",
+      "git_blob_sha": "53f2bfb36699fb7fe2efd3b3b10c69b3f97dfa72",
+      "size_bytes": 134521,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/certifi-2026.11.20-py3-none-any.whl",
+      "git_blob_sha": "58b3b5e9fe45027b62dc7339c83d8a033a829817",
+      "size_bytes": 127913,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/charset_normalizer-3.5.3-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "33975bca74ae5d8a756df19705703e6e63c6e6b1",
+      "size_bytes": 213382,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/click-8.5.1-py3-none-any.whl",
+      "git_blob_sha": "80fcf23791d776d50b5e80f5a0185707e45bba48",
+      "size_bytes": 126163,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/colorama-0.4.6-py2.py3-none-any.whl",
+      "git_blob_sha": "f666ce989f84a46703ead9fa296a74c24e60b590",
+      "size_bytes": 25335,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/ebooklib-0.21-py3-none-any.whl",
+      "git_blob_sha": "c024354ae76255dd50b13a685e888019e0416c7e",
+      "size_bytes": 52543,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/exceptiongroup-1.3.2-py3-none-any.whl",
+      "git_blob_sha": "011501e3daa142905a4ca2a769ca0c45daf2f4ca",
+      "size_bytes": 16854,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/fastapi-0.115.6-py3-none-any.whl",
+      "git_blob_sha": "441631951b8ad27c562824bf7649161d210720eb",
+      "size_bytes": 94843,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/fastapi-0.162.5-py3-none-any.whl",
+      "git_blob_sha": "15efa288ba5579660d9db909faf38aa92f281b4b",
+      "size_bytes": 151782,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/h11-0.16.0-py3-none-any.whl",
+      "git_blob_sha": "f12b3ce76d7e422f27eb873b155506de68239ef3",
+      "size_bytes": 37515,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/httptools-0.9.0-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "af4be629c572b2d39b07fe5e56f426a66c481cbd",
+      "size_bytes": 92640,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/idna-3.20-py3-none-any.whl",
+      "git_blob_sha": "34af34e714ac6278fe64846856be3ac58cd48f82",
+      "size_bytes": 69583,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/jinja2-3.1.4-py3-none-any.whl",
+      "git_blob_sha": "fa6a14bfaa53bb44031daf857127636101dd2409",
+      "size_bytes": 133271,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/jinja2-3.1.6-py3-none-any.whl",
+      "git_blob_sha": "5046d779c56d2860a70740532e02e2917567fe95",
+      "size_bytes": 134899,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/lxml-6.2.1-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "47185d188934c7a6b905a8293b833ded79cda94c",
+      "size_bytes": 4099562,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/markupsafe-3.0.4-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "921fd1496ba2578453026cf9f763f07e4f3950f3",
+      "size_bytes": 14329,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/opentelemetry_api-1.45.2-py3-none-any.whl",
+      "git_blob_sha": "d80bc785444fbfa5626028af56908105554e9bed",
+      "size_bytes": 60335,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/pillow-11.0.0-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "67b200e960010334b1284471e79986352e8516a7",
+      "size_bytes": 2566726,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/pydantic-2.14.4-py3-none-any.whl",
+      "git_blob_sha": "5a9a8683fb1ef502abf964021772731daaf7c971",
+      "size_bytes": 494865,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/pydantic_core-2.50.5-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "07842f99c1c09936b0e445e2751d02bbe8d85a96",
+      "size_bytes": 2275128,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/python_dotenv-1.2.4-py3-none-any.whl",
+      "git_blob_sha": "6a24aa01957de9e27032ca34daca317ca651cb26",
+      "size_bytes": 23266,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/python_multipart-0.0.19-py3-none-any.whl",
+      "git_blob_sha": "259454aca0a54f2effebe80185f66ea38a4d1ddd",
+      "size_bytes": 24448,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/python_multipart-0.0.32-py3-none-any.whl",
+      "git_blob_sha": "b9336439b701c39205a06849f98a7f5ab3e2c919",
+      "size_bytes": 30042,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/pyyaml-6.0.4-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "f426f9b11619e46975b290d4d19957aab7d1da02",
+      "size_bytes": 161774,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/requests-2.32.3-py3-none-any.whl",
+      "git_blob_sha": "23662ce7ee5c52367ac94a50e4d94c6b39645938",
+      "size_bytes": 64928,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/requests-2.34.2-py3-none-any.whl",
+      "git_blob_sha": "fb4b8a784ed31b7ac9ceed27ca63d057237503d9",
+      "size_bytes": 73075,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/starlette-0.41.3-py3-none-any.whl",
+      "git_blob_sha": "6ebcdde0f5435c228a3000d39398cf8afeb9eaa4",
+      "size_bytes": 73225,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/starlette-1.7.0-py3-none-any.whl",
+      "git_blob_sha": "ba77ed22915dc279a79fafda3ad21fd1f3ef45c2",
+      "size_bytes": 78980,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/typing_extensions-4.16.0-py3-none-any.whl",
+      "git_blob_sha": "9f9aae6adc3bf050c4101be0e7037edfedf28b7e",
+      "size_bytes": 45571,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/typing_inspection-0.4.5-py3-none-any.whl",
+      "git_blob_sha": "b64c6a61302bffab3eab35724c1f05f9c2d249d9",
+      "size_bytes": 14874,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/urllib3-2.8.0-py3-none-any.whl",
+      "git_blob_sha": "d2da97492173f3221cf221a05d509bdb82e60f90",
+      "size_bytes": 135717,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/uvicorn-0.32.1-py3-none-any.whl",
+      "git_blob_sha": "4fa19162259b19df09db1247e64199cd14f04565",
+      "size_bytes": 63828,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/uvicorn-0.54.0-py3-none-any.whl",
+      "git_blob_sha": "f347e00a9a39402dda6beaa3cd41ec1c7c730249",
+      "size_bytes": 87427,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/watchfiles-1.3.0-cp310-abi3-win_amd64.whl",
+      "git_blob_sha": "df336058463d96a105d7440abb87f5b686ae7675",
+      "size_bytes": 290643,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py310/websockets-16.1.1-cp310-cp310-win_amd64.whl",
+      "git_blob_sha": "0445d4d787ccd8d16f85b7c484800a96fc86c822",
+      "size_bytes": 180239,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/PyMuPDF-1.24.14-cp39-abi3-win_amd64.whl",
+      "git_blob_sha": "c3aef4a31f12b8728c2080d19215f946479d80f4",
+      "size_bytes": 16257645,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/aiofiles-24.1.0-py3-none-any.whl",
+      "git_blob_sha": "6aa8977e248c8241616b7c951ce2bae7708a7f9b",
+      "size_bytes": 15896,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/aiofiles-25.1.0-py3-none-any.whl",
+      "git_blob_sha": "e0d06a8362154feea7c1cbdc6f05c28db4a38880",
+      "size_bytes": 14668,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/annotated_doc-0.0.7-py3-none-any.whl",
+      "git_blob_sha": "6cea0d1b30995c01bf401bd4db75df5b2ec7d375",
+      "size_bytes": 5286,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/annotated_types-0.8.0-py3-none-any.whl",
+      "git_blob_sha": "d1492e7480e6c61ee5fef36775ca1d64217d26e8",
+      "size_bytes": 13427,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/anyio-4.16.0-py3-none-any.whl",
+      "git_blob_sha": "53f2bfb36699fb7fe2efd3b3b10c69b3f97dfa72",
+      "size_bytes": 134521,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/certifi-2026.11.20-py3-none-any.whl",
+      "git_blob_sha": "58b3b5e9fe45027b62dc7339c83d8a033a829817",
+      "size_bytes": 127913,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "337b9bba8f0d7d2d62cdba628ab8a0bf5497c9bc",
+      "size_bytes": 213792,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/click-8.5.1-py3-none-any.whl",
+      "git_blob_sha": "80fcf23791d776d50b5e80f5a0185707e45bba48",
+      "size_bytes": 126163,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/colorama-0.4.6-py2.py3-none-any.whl",
+      "git_blob_sha": "f666ce989f84a46703ead9fa296a74c24e60b590",
+      "size_bytes": 25335,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/ebooklib-0.21-py3-none-any.whl",
+      "git_blob_sha": "c024354ae76255dd50b13a685e888019e0416c7e",
+      "size_bytes": 52543,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/exceptiongroup-1.3.2-py3-none-any.whl",
+      "git_blob_sha": "011501e3daa142905a4ca2a769ca0c45daf2f4ca",
+      "size_bytes": 16854,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/fastapi-0.115.6-py3-none-any.whl",
+      "git_blob_sha": "441631951b8ad27c562824bf7649161d210720eb",
+      "size_bytes": 94843,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/fastapi-0.165.0-py3-none-any.whl",
+      "git_blob_sha": "24831a9887ccf75be0f59de9b19d057818122f8c",
+      "size_bytes": 159475,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/h11-0.16.0-py3-none-any.whl",
+      "git_blob_sha": "f12b3ce76d7e422f27eb873b155506de68239ef3",
+      "size_bytes": 37515,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/httptools-0.9.0-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "f53d93b770fb5a0443afb876e526ee78f35ad460",
+      "size_bytes": 91549,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/idna-3.20-py3-none-any.whl",
+      "git_blob_sha": "34af34e714ac6278fe64846856be3ac58cd48f82",
+      "size_bytes": 69583,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/jinja2-3.1.4-py3-none-any.whl",
+      "git_blob_sha": "fa6a14bfaa53bb44031daf857127636101dd2409",
+      "size_bytes": 133271,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/jinja2-3.1.6-py3-none-any.whl",
+      "git_blob_sha": "5046d779c56d2860a70740532e02e2917567fe95",
+      "size_bytes": 134899,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/lxml-6.2.1-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "600a752f47cda25d01cf4a97fc0f26529b7b4e09",
+      "size_bytes": 4063214,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/markupsafe-3.0.4-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "3a09c50d057a846d46644261192ad6c34519c672",
+      "size_bytes": 14313,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/opentelemetry_api-1.45.2-py3-none-any.whl",
+      "git_blob_sha": "d80bc785444fbfa5626028af56908105554e9bed",
+      "size_bytes": 60335,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/pillow-11.0.0-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "107f72f7a0d14afa65573ccb7b17ca7054b78a77",
+      "size_bytes": 2567509,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/pydantic-2.14.4-py3-none-any.whl",
+      "git_blob_sha": "5a9a8683fb1ef502abf964021772731daaf7c971",
+      "size_bytes": 494865,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/pydantic_core-2.50.5-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "1c066566c2a3738f3d48e89661ca57ec32efac26",
+      "size_bytes": 2268229,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/python_dotenv-1.2.4-py3-none-any.whl",
+      "git_blob_sha": "6a24aa01957de9e27032ca34daca317ca651cb26",
+      "size_bytes": 23266,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/python_multipart-0.0.19-py3-none-any.whl",
+      "git_blob_sha": "259454aca0a54f2effebe80185f66ea38a4d1ddd",
+      "size_bytes": 24448,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/python_multipart-0.0.34-py3-none-any.whl",
+      "git_blob_sha": "53e5744f489fc9c13138f486e6d6b59722f73b04",
+      "size_bytes": 32585,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/pyyaml-6.0.4-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "55720d0902c1c8fcd4026a9854b9ccc8ab1e788d",
+      "size_bytes": 154298,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/requests-2.32.3-py3-none-any.whl",
+      "git_blob_sha": "23662ce7ee5c52367ac94a50e4d94c6b39645938",
+      "size_bytes": 64928,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/requests-2.34.2-py3-none-any.whl",
+      "git_blob_sha": "fb4b8a784ed31b7ac9ceed27ca63d057237503d9",
+      "size_bytes": 73075,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/starlette-0.41.3-py3-none-any.whl",
+      "git_blob_sha": "6ebcdde0f5435c228a3000d39398cf8afeb9eaa4",
+      "size_bytes": 73225,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/starlette-1.10.0-py3-none-any.whl",
+      "git_blob_sha": "91117781788338fe935286fa4b8722c0ef159e9b",
+      "size_bytes": 80571,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/typing_extensions-4.16.0-py3-none-any.whl",
+      "git_blob_sha": "9f9aae6adc3bf050c4101be0e7037edfedf28b7e",
+      "size_bytes": 45571,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/typing_inspection-0.4.5-py3-none-any.whl",
+      "git_blob_sha": "b64c6a61302bffab3eab35724c1f05f9c2d249d9",
+      "size_bytes": 14874,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/urllib3-2.8.0-py3-none-any.whl",
+      "git_blob_sha": "d2da97492173f3221cf221a05d509bdb82e60f90",
+      "size_bytes": 135717,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/uvicorn-0.32.1-py3-none-any.whl",
+      "git_blob_sha": "4fa19162259b19df09db1247e64199cd14f04565",
+      "size_bytes": 63828,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/uvicorn-0.55.0-py3-none-any.whl",
+      "git_blob_sha": "e11f065c92073aaf24b95c19aef0a15294f231a1",
+      "size_bytes": 87457,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/watchfiles-1.3.0-cp310-abi3-win_amd64.whl",
+      "git_blob_sha": "df336058463d96a105d7440abb87f5b686ae7675",
+      "size_bytes": 290643,
+      "review": "pending"
+    },
+    {
+      "path": "requirements offline/py313/websockets-17.4-cp313-cp313-win_amd64.whl",
+      "git_blob_sha": "83e50a6bae0ad1c2a5cdd5834f49b24d33b32904",
+      "size_bytes": 219560,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/favicon.ico",
+      "git_blob_sha": "4c7263608ea6c98b50e9882e5b8d581ba03d29a3",
+      "size_bytes": 4286,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/README.md",
+      "git_blob_sha": "74782a0e3f1458ed5dcaa5b4a562ab6770b20c7a",
+      "size_bytes": 7268,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/auto-render.js",
+      "git_blob_sha": "d02b742ae287ed269236b99dfcee36d52a8abd62",
+      "size_bytes": 10638,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/auto-render.min.js",
+      "git_blob_sha": "46d62af28dbd70619664ef4a1b31582aa6245432",
+      "size_bytes": 3481,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/auto-render.mjs",
+      "git_blob_sha": "5ad25e6bc349a8fe17a43c7576a0b3671cc3bd6d",
+      "size_bytes": 6840,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/copy-tex.js",
+      "git_blob_sha": "8cfa7d684fd8663fd03fdf0bbad6e824098bf1a3",
+      "size_bytes": 4507,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/copy-tex.min.js",
+      "git_blob_sha": "a826f4f57e2a4229329cde95c1c104b3e20262d5",
+      "size_bytes": 1673,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/copy-tex.mjs",
+      "git_blob_sha": "cb9d65726978e43899b023d56006da8263206f21",
+      "size_bytes": 3640,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/mathtex-script-type.js",
+      "git_blob_sha": "48ce856dab50d7b35091ea1393a56b8cd9e20dfe",
+      "size_bytes": 4337,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/mathtex-script-type.min.js",
+      "git_blob_sha": "8ff1413c2fa3045a0648daaccab8d0eb079e55e1",
+      "size_bytes": 1308,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/mathtex-script-type.mjs",
+      "git_blob_sha": "1083b9279f3a16953b0e6a006d738ffe4dedd7ab",
+      "size_bytes": 751,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/mhchem.js",
+      "git_blob_sha": "531c1734d7e63eda7b2cb55cf4d3d3865d551fe6",
+      "size_bytes": 78835,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/mhchem.min.js",
+      "git_blob_sha": "63c7ec0f67b388226549d90c0c34295e844d6a7e",
+      "size_bytes": 33730,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/mhchem.mjs",
+      "git_blob_sha": "7d938252526108fabb7c43d9bf31859bac38bab2",
+      "size_bytes": 75577,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/render-a11y-string.js",
+      "git_blob_sha": "8f7d669f0bd87e1aa976af876b31212dc4253aa7",
+      "size_bytes": 24068,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/render-a11y-string.min.js",
+      "git_blob_sha": "8bd1cd285c363160438e68770121a072207f9765",
+      "size_bytes": 8472,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/contrib/render-a11y-string.mjs",
+      "git_blob_sha": "d23d20a3cf64c1d9bc8a20ce9d030676ed7541b0",
+      "size_bytes": 20283,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_AMS-Regular.ttf",
+      "git_blob_sha": "c6f9a5e7c03f9e64e9c7b4773a8e37ade8eaf406",
+      "size_bytes": 63632,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_AMS-Regular.woff",
+      "git_blob_sha": "b804d7b33a3fa5b2587d2d1d55006aed678e3eb2",
+      "size_bytes": 33516,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+      "git_blob_sha": "0acaaff03d4bb7606de02a827aeee338e5a86910",
+      "size_bytes": 28076,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Caligraphic-Bold.ttf",
+      "git_blob_sha": "9ff4a5e04421e5107f74c28e27354e0b2a4e7ef8",
+      "size_bytes": 12368,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff",
+      "git_blob_sha": "9759710d1d3e16eb10012d56babb73f2479ba9f0",
+      "size_bytes": 7716,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+      "git_blob_sha": "f390922eceffe1f6dfb81a3dc086a92d98171b02",
+      "size_bytes": 6912,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Caligraphic-Regular.ttf",
+      "git_blob_sha": "f522294ff0f3f8c52dfdaef7ebfaa06ebfcfaabf",
+      "size_bytes": 12344,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff",
+      "git_blob_sha": "9bdd534fd2beb9b878f0219da9d63ffba56677e2",
+      "size_bytes": 7656,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+      "git_blob_sha": "75344a1f98e37e2c631e178065854c3a81fb842f",
+      "size_bytes": 6908,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Fraktur-Bold.ttf",
+      "git_blob_sha": "4e98259c3b54076d684bf3459baeaeae8dbce97a",
+      "size_bytes": 19584,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff",
+      "git_blob_sha": "e7730f66275c87c28f26530d89264cffecf90be0",
+      "size_bytes": 13296,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+      "git_blob_sha": "395f28beac23c7b0f7f3a1e714bd8dac253dd3bc",
+      "size_bytes": 11348,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Fraktur-Regular.ttf",
+      "git_blob_sha": "b8461b275fae76efd0d21fd0f1aaa696a5b10f9a",
+      "size_bytes": 19572,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff",
+      "git_blob_sha": "acab069f90b6fe6301a004e6f8beaf6a0db48bce",
+      "size_bytes": 13208,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+      "git_blob_sha": "735f6948d63c8cc7f8233735bb9c8d843c83d804",
+      "size_bytes": 11316,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Bold.ttf",
+      "git_blob_sha": "4060e627dc341c1854260cbc3f7386e222a4d297",
+      "size_bytes": 51336,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Bold.woff",
+      "git_blob_sha": "f38136ac1cc2dcdc9d9b10b8521487468b1f768c",
+      "size_bytes": 29912,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+      "git_blob_sha": "ab2ad21da6fbe6c171bb869240954d0ead8f68fd",
+      "size_bytes": 25324,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-BoldItalic.ttf",
+      "git_blob_sha": "dc007977ee709a236d9e82719cf7d4e5577a81b9",
+      "size_bytes": 32968,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff",
+      "git_blob_sha": "67807b0bd4f867853271f5917fb3adf377f93f53",
+      "size_bytes": 19412,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+      "git_blob_sha": "5931794de4a2a485fa70099bf2659b145976d043",
+      "size_bytes": 16780,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Italic.ttf",
+      "git_blob_sha": "0e9b0f354ad460202bba554359f5adcc8da666b7",
+      "size_bytes": 33580,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Italic.woff",
+      "git_blob_sha": "6f43b594b6c1d863a0e3f93b001f8dd503316464",
+      "size_bytes": 19676,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+      "git_blob_sha": "b50920e138807f385d0b0359f4f0f09891f18406",
+      "size_bytes": 16988,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Regular.ttf",
+      "git_blob_sha": "dd45e1ed2e18b32c516d9b481ebed3cb8bffa711",
+      "size_bytes": 53580,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Regular.woff",
+      "git_blob_sha": "21f5812968c42392a3eaea9b0c6320870b6b8b38",
+      "size_bytes": 30772,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+      "git_blob_sha": "eb24a7ba282b03d830fa6c63ee897d92a5188736",
+      "size_bytes": 26272,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Math-BoldItalic.ttf",
+      "git_blob_sha": "728ce7a1e2cb689df32c3a6c26e1bd072dcf2acb",
+      "size_bytes": 31196,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff",
+      "git_blob_sha": "0ae390d74c9f665cf8b1e5ea5483395da7513444",
+      "size_bytes": 18668,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+      "git_blob_sha": "29657023adc09956249f6295746c8ce4469b50d3",
+      "size_bytes": 16400,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Math-Italic.ttf",
+      "git_blob_sha": "70d559b4e937ca1b805eb39f544cbebe3c58ca6f",
+      "size_bytes": 31308,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Math-Italic.woff",
+      "git_blob_sha": "eb5159d4c1ca83fb92b3190223698427df0e010c",
+      "size_bytes": 18748,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+      "git_blob_sha": "215c143fd7805a5c2b222bd7892a1a2b09610020",
+      "size_bytes": 16440,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Bold.ttf",
+      "git_blob_sha": "2f65a8a3a6d3628d11ea9c26c9077cef672fe427",
+      "size_bytes": 24504,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff",
+      "git_blob_sha": "8d47c02d9408d34b2a9d566c0fe0d42bf82fb735",
+      "size_bytes": 14408,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+      "git_blob_sha": "cfaa3bda59246b49e94298478d6de3b3208066c8",
+      "size_bytes": 12216,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Italic.ttf",
+      "git_blob_sha": "d5850df98ec19de2eee9ff922ef59586efe471d0",
+      "size_bytes": 22364,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff",
+      "git_blob_sha": "7e02df963621a5e26d53d510f0b4992eebde1c60",
+      "size_bytes": 14112,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+      "git_blob_sha": "349c06dc609f896392fd5bc8b364d3bc3efc9330",
+      "size_bytes": 12028,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Regular.ttf",
+      "git_blob_sha": "537279f6bd2184ed32f1a5168850609147d58ee6",
+      "size_bytes": 19436,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff",
+      "git_blob_sha": "31b84829b42edae20d0148eeec0d922dad2108c4",
+      "size_bytes": 12316,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+      "git_blob_sha": "a90eea85f6f7bded69ff5d40114447a6d8b48cfe",
+      "size_bytes": 10344,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Script-Regular.ttf",
+      "git_blob_sha": "fd679bf374af72f2a183b97b40c9c7e9e51fbe5e",
+      "size_bytes": 16648,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Script-Regular.woff",
+      "git_blob_sha": "0e7da821eee0dd05a0a6f0b16c2c1345dc573a84",
+      "size_bytes": 10588,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+      "git_blob_sha": "b3048fc115681ee6c1bc86b0aa158cfbbf59daa3",
+      "size_bytes": 9644,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size1-Regular.ttf",
+      "git_blob_sha": "871fd7d19d8658f64d8696ed9cdfc82c821ed76d",
+      "size_bytes": 12228,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size1-Regular.woff",
+      "git_blob_sha": "7f292d91184f257054ef77cc1cd3443db757c9cc",
+      "size_bytes": 6496,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+      "git_blob_sha": "c5a8462fbfe2c39a7c1857b9e296e62500a8a8a5",
+      "size_bytes": 5468,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size2-Regular.ttf",
+      "git_blob_sha": "7a212caf91c0007e826fee2d622bf48acbd30dde",
+      "size_bytes": 11508,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size2-Regular.woff",
+      "git_blob_sha": "d241d9be2d317f7b39b401d96c8b18836acea0fa",
+      "size_bytes": 6188,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+      "git_blob_sha": "e1bccfe2403a4ed770c1697ae7c15b9e1cd9bc4e",
+      "size_bytes": 5208,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size3-Regular.ttf",
+      "git_blob_sha": "00bff3495fa9d2f98c1c9ce436add6a1bcfe87fb",
+      "size_bytes": 7588,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size3-Regular.woff",
+      "git_blob_sha": "e6e9b658dcf1cd031ac82b6b8f312444c55d4fc0",
+      "size_bytes": 4420,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+      "git_blob_sha": "249a28662218a7a17ad8bd1fe072169ecb666a49",
+      "size_bytes": 3624,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size4-Regular.ttf",
+      "git_blob_sha": "74f08921f00f71f413ca42c9d1c90202e672ef38",
+      "size_bytes": 10364,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size4-Regular.woff",
+      "git_blob_sha": "e1ec5457664f438ce5a1cc6dd8409bf60ca7804b",
+      "size_bytes": 5980,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+      "git_blob_sha": "680c13085076a2f6c5a7e695935ec3f21cddb65f",
+      "size_bytes": 4928,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Typewriter-Regular.ttf",
+      "git_blob_sha": "c83252c5714c71a3e0ec62195884167339a0129b",
+      "size_bytes": 27556,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff",
+      "git_blob_sha": "2432419f28936aff53ddfa2a732d027e6a6648fd",
+      "size_bytes": 16028,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
+      "git_blob_sha": "771f1af705f5cef5f578b3a1e7d8eff66f9b76b0",
+      "size_bytes": 13568,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/katex.css",
+      "git_blob_sha": "cc68cf14645b6b27e640bc2aa06a61c181b91dad",
+      "size_bytes": 31311,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/katex.js",
+      "git_blob_sha": "a12a0a2c10a6ab8d5a22240b92782d68515a6a65",
+      "size_bytes": 619022,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/katex.min.css",
+      "git_blob_sha": "975b82807fb366759e3fd7b9f9b8ab0cb9e9d73d",
+      "size_bytes": 23335,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/katex.min.js",
+      "git_blob_sha": "b69360c5e22aa9e9351b67fdfbe99ae7a27d09a5",
+      "size_bytes": 275414,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/katex/katex.mjs",
+      "git_blob_sha": "be9d72a0a5395d88829ed807da3a099e6d27cfc3",
+      "size_bytes": 606245,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/markdown-it-bidi/markdown-it-bidi.min.js",
+      "git_blob_sha": "16183d3a27b308c7f4d0549015ecc63f36ab83de",
+      "size_bytes": 622,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/markdown-it-katex/markdown-it-katex.min.js",
+      "git_blob_sha": "f0910571ef4e35da842ae2eaee3ea387a15a8328",
+      "size_bytes": 50,
+      "review": "pending"
+    },
+    {
+      "path": "web/static/vendor/markdown-it/markdown-it.min.js",
+      "git_blob_sha": "5e6f25691ee280d18ae46b8f60c48ee8c3491401",
+      "size_bytes": 123618,
+      "review": "pending"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+# Fork modification 2026-12-08; GPL-3.0.
 # =====================================================
 # BookTranslatorAI
 # Main Program
@@ -572,4 +573,10 @@ def main():
         print_error("Invalid choice. Please enter 1 or 2.")
 
 if __name__ == "__main__":
-    main()
+    from config import WORKSPACE_DIR
+    from workspace_lock import WorkspaceLock, WorkspaceBusy
+    try:
+        with WorkspaceLock(WORKSPACE_DIR):
+            main()
+    except WorkspaceBusy as exc:
+        raise SystemExit(str(exc)) from exc

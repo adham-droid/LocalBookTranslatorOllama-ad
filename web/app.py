@@ -10,7 +10,7 @@ import json
 import re
 import sys
 import time
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
 
@@ -51,7 +51,20 @@ from book_agent.agent import BookBuilderAgent
 
 CONFIG_PATH = PROJECT_ROOT / "config.py"
 
-app = FastAPI(title=f"{PROJECT_NAME} Web UI", version=VERSION)
+from workspace_lock import WorkspaceLock
+from config import WORKSPACE_DIR
+
+@asynccontextmanager
+async def lifespan(app):
+    with WorkspaceLock(WORKSPACE_DIR):
+        try:
+            yield
+        finally:
+            manager.cancel_requested = True
+            if manager.task is not None and not manager.task.done():
+                await asyncio.shield(manager.task)
+
+app = FastAPI(title=f"{PROJECT_NAME} Web UI", version=VERSION, lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
 
 @app.middleware("http")
@@ -81,9 +94,22 @@ class JobManager:
         self.is_running = False
         self.cancel_requested = False
         self.task_type = None
+        self.task = None
+        self.job_id = 0
         self.state = {}
         self.history = [] # لیست تاریخچه
         self.listeners = set()
+
+    def start(self, task_type, coroutine):
+        if self.is_running:
+            raise RuntimeError("Job already running")
+        self.is_running = True
+        self.cancel_requested = False
+        self.task_type = task_type
+        self.job_id += 1
+        self.state = {}
+        self.history = []
+        self.task = asyncio.create_task(coroutine)
 
     async def broadcast(self, event: dict):
         if event["type"] == "chunk":
@@ -94,7 +120,6 @@ class JobManager:
         elif event["type"] == "progress":
             self.state = event
         elif event["type"] in ("done", "error"):
-            self.is_running = False
             self.state = event
             # هنگام پایان، بافر را خالی کن
             if hasattr(self, 'writer') and self.writer: self.writer.flush()
@@ -231,10 +256,6 @@ from book_agent.agent import BookBuilderAgent
 from book_agent.composer import compose_page_to_markdown
 
 async def _bg_run_ocr():
-    manager.is_running = True
-    manager.cancel_requested = False
-    manager.task_type = "ocr"
-    manager.history = []
     import tempfile
     from ocr_publish import publish_ocr
     try:
@@ -282,10 +303,6 @@ async def _bg_run_ocr():
         manager.task_type = None
 
 async def _bg_run_pdf_convert():
-    manager.is_running = True
-    manager.cancel_requested = False
-    manager.task_type = "pdf_convert"
-    manager.history = []
 
     try:
         pdfs = list(INPUT_DIR.glob("*.pdf"))
@@ -335,10 +352,6 @@ async def _bg_run_pdf_convert():
         manager.task_type = None
 
 async def _bg_run_translate(use_api: bool):
-    manager.is_running = True
-    manager.cancel_requested = False
-    manager.task_type = "translate"
-    manager.history = []
 
     try:
         store = StructuredStore(OUTPUT_DIR)
@@ -382,7 +395,7 @@ async def _bg_run_translate(use_api: bool):
         await manager.broadcast({"type": "error", "message": str(e)})
     finally:
         manager.is_running = False
-        
+        manager.task_type = None
         
 # =========================================================
 # SSE Endpoints
@@ -390,15 +403,20 @@ async def _bg_run_translate(use_api: bool):
 async def _sse_generator():
     q = asyncio.Queue()
     manager.listeners.add(q)
+    job_id = manager.job_id
     try:
         if manager.state: yield sse_event(manager.state)
         for chunk in manager.history: yield sse_event({"type": "chunk", "text": chunk})
         if not manager.is_running: return
 
-        while manager.is_running or not q.empty():
+        while job_id == manager.job_id and (manager.is_running or not q.empty()):
             try:
                 ev = await asyncio.wait_for(q.get(), timeout=2.0)
+                if job_id != manager.job_id:
+                    return
                 yield sse_event(ev)
+                if ev.get("type") in ("done", "error"):
+                    return
             except asyncio.TimeoutError:
                 yield ": keep-alive\n\n"
     finally:
@@ -406,18 +424,21 @@ async def _sse_generator():
 
 @app.get("/api/ocr/stream")
 async def api_ocr_stream():
+    if manager.is_running and manager.task_type != "ocr":
+        raise HTTPException(409, "یک عملیات دیگر در حال اجراست.")
     if not manager.is_running:
         if not core.check_ollama():
             async def err():
                 yield sse_event({"type": "error", "message": "Ollama در دسترس نیست."})
             return StreamingResponse(err(), media_type="text/event-stream")
-        asyncio.create_task(_bg_run_ocr())
-        await asyncio.sleep(0.1)
+        manager.start("ocr", _bg_run_ocr())
     
     return StreamingResponse(_sse_generator(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 @app.get("/api/translate/stream")
 async def api_translate_stream(engine: str = "ollama"):
+    if manager.is_running and manager.task_type != "translate":
+        raise HTTPException(409, "یک عملیات دیگر در حال اجراست.")
     use_api = engine == "deepseek"
     if engine not in ("ollama", "deepseek"):
         raise HTTPException(400, "موتور نامعتبر است.")
@@ -429,8 +450,7 @@ async def api_translate_stream(engine: str = "ollama"):
             async def err():
                 yield sse_event({"type": "error", "message": "Ollama در دسترس نیست."})
             return StreamingResponse(err(), media_type="text/event-stream")
-        asyncio.create_task(_bg_run_translate(use_api))
-        await asyncio.sleep(0.1)
+        manager.start("translate", _bg_run_translate(use_api))
 
     return StreamingResponse(_sse_generator(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -467,9 +487,10 @@ async def api_upload_pdf(file: UploadFile = File(...)):
 
 @app.get("/api/convert-pdf/stream")
 async def api_convert_pdf_stream():
+    if manager.is_running and manager.task_type != "pdf_convert":
+        raise HTTPException(409, "یک عملیات دیگر در حال اجراست.")
     if not manager.is_running:
-        asyncio.create_task(_bg_run_pdf_convert())
-        await asyncio.sleep(0.1)
+        manager.start("pdf_convert", _bg_run_pdf_convert())
     return StreamingResponse(_sse_generator(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 # =========================================================

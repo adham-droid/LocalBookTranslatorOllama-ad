@@ -20,3 +20,10 @@
 - Bind structured translation checkpoints to a fingerprint of source records and translation settings. Reset legacy/incompatible checkpoints; preserve page-oriented markers for the translation viewer.
 - Stage web OCR output before publishing; archive old structured files, assets and incompatible output/checkpoints rather than deleting them. Unify alternate OCR and Book Builder routes with the primary background tasks; block selected edits during running tasks.
 - Add five regression tests for workspace paths, fingerprints and OCR publication/rollback. No model or Windows installation test performed. Named workspace selection is launch-time only; no multi-process locking or crash-atomic multi-file commit yet.
+
+## Phase 1C — 2026-12-08
+
+- Add OS-backed cooperative workspace lock to web server lifespan and classic CLI entry point; retain lock file for safe reuse and release on process exit.
+- Reserve jobs synchronously before scheduling, reject mismatched concurrent job requests, retain task reference and wait for active job on ordinary server shutdown.
+- Remove 14 tracked Python bytecode files from the current tree without rewriting history or altering user data. Add tracked-asset inventory and read-only wheel inspection tool.
+- Add three process-lock regression tests. Dependency and license audits remain incomplete; no binary release.

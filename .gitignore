@@ -31,3 +31,5 @@ Thumbs.db
 
 # Named local workspaces (never commit user books)
 /projects/
+
+/.workspace.lock
