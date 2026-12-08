@@ -1,5 +1,7 @@
 # LocalBookTranslatorOllama
 
+> **Independent fork — 2026-12-08.** Maintained by [adham-droid](https://github.com/adham-droid). Original project: [LocalBookTranslatorOllama by salehmohaghegh-glitch](https://github.com/salehmohaghegh-glitch/LocalBookTranslatorOllama). Original authorship, copyright notices, Git history and GPL v3 license are retained. This fork is not an official upstream release or endorsement. See [attribution](NOTICE.md), [compliance and release gates](docs/COMPLIANCE.md), [security](SECURITY.md), [technical baseline](docs/TECHNICAL_BASELINE.md) and [change history](CHANGELOG.md). **Binary distribution compliance is not yet verified; no new installer release until the release gates are satisfied.**
+
 [فارسی](README_FA.md) · [Architecture](docs/ARCHITECTURE.md) · [Installation](docs/INSTALLATION.md) · [User Guide](docs/USER_GUIDE.md) · [Known Limitations](docs/KNOWN_LIMITATIONS.md) · [Contributing](CONTRIBUTING.md)
 
 **LocalBookTranslatorOllama** is a local-first book OCR, translation, and document-processing application built with Python, [Ollama](https://ollama.com/), and FastAPI.
@@ -259,9 +261,9 @@ python -m pip install -r requirements-web.txt
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/salehmohaghegh-glitch/LocalBookTranslatorOllama.git
+git clone https://github.com/adham-droid/LocalBookTranslatorOllama-ad.git
 
-cd LocalBookTranslatorOllama
+cd LocalBookTranslatorOllama-ad
 ```
 
 ### 2. Create a virtual environment (recommended)

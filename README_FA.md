@@ -1,5 +1,7 @@
 # LocalBookTranslatorOllama
 
+> **فورک مستقل — ۸ دسامبر ۲۰۲۶.** نگهدارنده: [adham-droid](https://github.com/adham-droid). پروژه اصلی: [LocalBookTranslatorOllama توسط salehmohaghegh-glitch](https://github.com/salehmohaghegh-glitch/LocalBookTranslatorOllama). اعتبار پدیدآورندگان، تاریخچه گیت، اعلان‌های حقوق مؤلف و مجوز GPL v3 حفظ می‌شوند. این فورک نسخه رسمی یا مورد تأیید پروژه اصلی نیست. [انتساب](NOTICE.md) · [الزامات انتشار](docs/COMPLIANCE.md) · [امنیت](SECURITY.md) · [ممیزی فنی](docs/TECHNICAL_BASELINE.md) · [تغییرات](CHANGELOG.md). **انطباق بسته‌های اجرایی هنوز تأیید نشده است؛ انتشار نصب‌کننده جدید منوط به تکمیل بررسی‌هاست.**
+
 [English](README.md) · [راهنمای نصب](docs/INSTALLATION.md) · [راهنمای کاربری](docs/USER_GUIDE.md) · [معماری](docs/ARCHITECTURE.md) · [مشارکت](CONTRIBUTING.md)
 
 **نرم‌افزار محلی پردازش و ترجمه کتاب** با Python، Ollama و FastAPI؛ شامل OCR صفحات اسکن‌شده، بازبینی انسانی، ترجمه با حفظ پیوستگی متن، استخراج ساختاریافته عناصر صفحه و تولید خروجی Markdown.
@@ -89,8 +91,8 @@ output/final_book.md
 مخزن را دریافت کنید:
 
 ```bash
-git clone https://github.com/salehmohaghegh-glitch/LocalBookTranslatorOllama.git
-cd LocalBookTranslatorOllama
+git clone https://github.com/adham-droid/LocalBookTranslatorOllama-ad.git
+cd LocalBookTranslatorOllama-ad
 ```
 
 وابستگی‌ها را نصب کنید:
