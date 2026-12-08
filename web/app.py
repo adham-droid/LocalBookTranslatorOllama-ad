@@ -54,6 +54,8 @@ CONFIG_PATH = PROJECT_ROOT / "config.py"
 from workspace_lock import WorkspaceLock
 from config import WORKSPACE_DIR, WORKSPACE_ID, CLOUD_ENABLED, GLOSSARY_PATH, MEMORY_PATH
 from translation_memory import load_glossary, save_glossary, TranslationMemory
+from book_agent.review import (review_report, update_review, find_block, check_revision,
+    previous_context, render_reviewed_draft)
 from project_library import list_projects, create_project
 
 @asynccontextmanager
@@ -541,6 +543,93 @@ async def index(request: Request):
         "workspace_id": WORKSPACE_ID, "ocr_download": OCR_FULL_FILE.name,
         "translation_download": TRANSLATION_FULL_FILE.name,
     })
+
+@app.get("/review", response_class=HTMLResponse)
+async def review_page(request: Request):
+    return templates.TemplateResponse(request=request, name="review.html", context={
+        "project_name": PROJECT_NAME, "version": VERSION,
+    })
+
+@app.get("/api/review")
+async def api_review():
+    store = StructuredStore(OUTPUT_DIR)
+    return review_report(load_pages(store), load_glossary(GLOSSARY_PATH),
+                         SOURCE_LANGUAGE, TARGET_LANGUAGE, store.assets_dir)
+
+@app.patch("/api/review/{n}/{order}")
+async def api_save_review(n: int, order: int, payload: dict):
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    store = StructuredStore(OUTPUT_DIR)
+    try:
+        pages = load_pages(store)
+        if n not in pages:
+            raise HTTPException(404, "صفحه پیدا نشد")
+        assert_source_matches(pages, OCR_FULL_FILE)
+        updated = update_review(pages[n], order, payload.get("revision"), payload.get("translation"),
+                                payload.get("approved"), SOURCE_LANGUAGE, TARGET_LANGUAGE)
+        if updated != pages[n]:
+            commit_source_changes(store, pages, {n: updated}, OCR_FULL_FILE, source_obsolete())
+        return {"ok": True}
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+async def _bg_retry_block(n, order, revision):
+    try:
+        store = StructuredStore(OUTPUT_DIR)
+        pages = load_pages(store)
+        if n not in pages:
+            raise ValueError("Page not found")
+        assert_source_matches(pages, OCR_FULL_FILE)
+        page = pages[n].model_copy(deep=True)
+        el = find_block(page, order)
+        check_revision(el, revision, SOURCE_LANGUAGE, TARGET_LANGUAGE)
+        context = previous_context(pages, n, order, core.extract_last_paragraph)
+        result = await asyncio.to_thread(core.translate_page_result, el.content, context,
+                                         use_api=False, bypass_cache=True)
+        if manager.cancel_requested:
+            raise RuntimeError("ترجمه مجدد متوقف شد.")
+        if not result.ok:
+            raise RuntimeError("ترجمه مجدد ناموفق بود؛ نسخه قبلی حفظ شد.")
+        el.translated = result.text
+        el.translation_provider = result.provider
+        el.translation_model = result.model
+        el.translation_source_language = SOURCE_LANGUAGE
+        el.translation_target_language = TARGET_LANGUAGE
+        el.status = "translated"
+        el.reviewed = False
+        commit_source_changes(store, pages, {n: page}, OCR_FULL_FILE, source_obsolete())
+        await manager.broadcast({"type": "done", "output": "ترجمه مجدد ذخیره شد."})
+    except Exception as exc:
+        await manager.broadcast({"type": "error", "message": str(exc)})
+    finally:
+        manager.is_running = False
+        manager.task_type = None
+
+@app.post("/api/review/{n}/{order}/retry")
+async def api_retry_review(n: int, order: int, payload: dict):
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    manager.start("review_retry", _bg_retry_block(n, order, payload.get("revision")))
+    task = manager.task
+    await asyncio.shield(task)
+    if manager.state.get("type") != "done":
+        raise HTTPException(409, manager.state.get("message", "ترجمه مجدد ناموفق بود."))
+    return {"ok": True}
+
+@app.get("/api/review/draft")
+async def api_review_draft():
+    if manager.is_running:
+        raise HTTPException(409, "یک عملیات در حال اجراست.")
+    store = StructuredStore(OUTPUT_DIR)
+    try:
+        pages = load_pages(store)
+        assert_source_matches(pages, OCR_FULL_FILE)
+        content = render_reviewed_draft(pages, SOURCE_LANGUAGE, TARGET_LANGUAGE)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    return PlainTextResponse(content, media_type="text/markdown; charset=utf-8",
+                             headers={"Content-Disposition": 'attachment; filename="translation-draft.md"'})
 
 @app.get("/glossary", response_class=HTMLResponse)
 async def glossary_page(request: Request):

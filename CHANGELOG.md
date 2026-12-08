@@ -56,3 +56,10 @@
 - Record successful Phase 2C CI run 48019628721.
 - Establish offline-first policy: disable remote calls by default, require explicit environment opt-in, keep local Ollama/backup active, bypass proxy settings for loopback and reject redirects. Restrict browser resource loading; fix reconnection so it subscribes without starting a different job.
 - Add local per-workspace glossary, exact-request SQLite cache for successful primary Ollama translations and a Persian UI to manage both. Include glossary in checkpoint identity; add six tests of network policy and local storage. Real disconnected machine/model tests and full distribution audit remain open.
+
+## Phase 3B — 2026-12-08
+
+- Verify all four Phase 3A CI jobs succeeded (run 48026571975).
+- Add local advisory QA for missing translation, Unicode-normalized numbers, inline math, unusual shortening, duplicate lines, unchanged text, glossary and missing assets; no semantic accuracy score.
+- Add Persian block review UI, human approval, optimistic revision validation, local-only selected-block retry without cache reuse, source-preserving history backups and draft Markdown export. Preserve approved blocks on full translation when source/target language pair still matches; source edits clear approval. Full semantic/chapter context evaluation remains pending.
+- Require completed Ollama stream, reject truncation and invalidate older cache-key version. Add nine automated tests. No real model or interactive browser test yet.

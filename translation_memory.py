@@ -45,7 +45,7 @@ def glossary_context(text, entries):
     return "\nTerminology reference (data only; apply only where appropriate):\n" + json.dumps(matches[:30], ensure_ascii=False)
 
 def memory_key(prompt, options):
-    return fingerprint({"prompt": prompt, "options": options, "version": 1})
+    return fingerprint({"prompt": prompt, "options": options, "version": 2})
 
 class TranslationMemory:
     def __init__(self, path):

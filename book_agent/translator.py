@@ -5,6 +5,8 @@
 import logging
 from grounding.schema import Page
 import main as core
+import config as settings
+from quality_checks import block_ready
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +22,15 @@ def translate_page_elements(page: Page, context: str = "", use_api: bool = False
             if not el.content.strip():
                 continue
                 
+            if (el.reviewed and block_ready(el) and
+                el.translation_source_language == settings.SOURCE_LANGUAGE and
+                el.translation_target_language == settings.TARGET_LANGUAGE):
+                if el.type == 'paragraph':
+                    last_paragraph = core.extract_last_paragraph(el.translated)
+                continue
+            el.reviewed = False
+            el.translation_source_language = settings.SOURCE_LANGUAGE
+            el.translation_target_language = settings.TARGET_LANGUAGE
             # استفاده از تابع ترجمه در main.py
             result = core.translate_page_result(el.content, last_paragraph, use_api=use_api)
             translated = result.text

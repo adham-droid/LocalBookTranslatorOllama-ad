@@ -10,6 +10,7 @@ from workspace import document_fingerprint
 import config as settings
 from prompts import TRANSLATION_PROMPT
 from translation_memory import load_glossary
+from quality_checks import block_ready
 from grounding.structured_store import StructuredStore
 from grounding.schema import Page
 from .translator import translate_page_elements
@@ -54,7 +55,7 @@ class BookBuilderAgent:
             "book_topic": settings.BOOK_TOPIC,
             "prompt": TRANSLATION_PROMPT,
             "glossary": load_glossary(settings.GLOSSARY_PATH),
-            "engine_revision": 2,
+            "engine_revision": 3,
             "temperature": settings.TEMPERATURE,
             "remote_temperature": settings.DEEPSEEK_TEMPERATURE,
             "top_p": settings.TOP_P,
@@ -98,7 +99,7 @@ class BookBuilderAgent:
                 
             context = translate_page_elements(page, context, use_api=use_api)
             self.store.save_page(page)
-            if any(el.status == 'failed' for el in page.elements):
+            if any(not block_ready(el) for el in page.elements):
                 raise RuntimeError(f'Translation incomplete on page {page_num}; retry to resume')
             if cancelled():
                 raise RuntimeError('Translation cancelled')
@@ -118,7 +119,7 @@ class BookBuilderAgent:
         
         for page_num in pages_list:
             page = self.store.load_page(page_num)
-            if not page or any(el.status == "failed" for el in page.elements):
+            if not page or any(not block_ready(el) for el in page.elements):
                 self.checkpoint_file.unlink(missing_ok=True)
                 raise RuntimeError(f"Page {page_num} incomplete; restart translation")
             final_md.append(f"# Page {page_num}\n")

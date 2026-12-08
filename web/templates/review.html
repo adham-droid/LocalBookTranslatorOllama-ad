@@ -1,0 +1,29 @@
+{# Fork modification 2026-12-08; GPL-3.0. #}
+{% extends "base.html" %}
+{% block page_id %}review{% endblock %}
+{% block title %}بازبینی ترجمه — {{ project_name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2 class="card-title">کنترل کیفیت و بازبینی ترجمه</h2>
+  <p class="hint">هشدارها تقریبی هستند، نه حکم قطعی کیفیت. اصلاح متن و تأیید انسانی در داده کتاب ثبت می‌شود. ترجمه مجدد فقط با Ollama انجام می‌شود. نسخه خروجی قبلی هنگام تغییر بایگانی می‌شود؛ پیش‌نویس جدید از همین داده‌ها قابل دریافت است.</p>
+  <div id="review-summary" role="status"></div>
+  <div class="actions">
+    <button id="review-reload" class="btn btn-secondary">بازخوانی</button>
+    <button id="review-download" class="btn btn-secondary">دریافت پیش‌نویس Markdown</button>
+    <button id="review-stop" class="btn btn-danger" hidden>توقف ترجمه مجدد</button>
+  </div>
+  <p class="hint">برای تصاویر و جداول، فایل‌های پوشه assets را همراه پیش‌نویس نگه دارید. دریافت پیش‌نویس به معنی تأیید همه بخش‌ها نیست.</p>
+  <label for="review-filter">فیلتر</label>
+  <select id="review-filter"><option value="all">همه بخش‌ها</option><option value="warnings">دارای هشدار</option><option value="unreviewed">تأیید نشده</option></select>
+  <p id="review-message" role="status" aria-live="polite"></p>
+</section>
+<section class="card">
+  <div class="actions">
+    <button id="review-prev" class="btn btn-secondary">قبلی</button>
+    <span id="review-page"></span>
+    <button id="review-next" class="btn btn-secondary">بعدی</button>
+  </div>
+  <div id="review-block"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/review.js"></script>{% endblock %}

@@ -20,6 +20,9 @@ class Element(BaseModel):
     level: Optional[int] = Field(default=None, description="سطح تیتر (1 تا 6)")
     translation_provider: Optional[str] = None
     translation_model: Optional[str] = None
+    translation_source_language: Optional[str] = None
+    translation_target_language: Optional[str] = None
+    reviewed: bool = False
     translated: Optional[str] = Field(default=None, description="متن ترجمه‌شده")
     status: Literal["pending", "extracted", "translated", "failed"] = "pending"
 

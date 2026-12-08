@@ -252,27 +252,27 @@ def call_ollama(model, prompt, image=None):
     for attempt in range(MAX_RETRY):
         try:
             # ارسال درخواست با قابلیت stream=True در requests
-            response = session.post(OLLAMA_URL, json=payload, timeout=TIMEOUT, stream=True, allow_redirects=False)
-            if 300 <= response.status_code < 400:
-                response.close()
-                return ""
-            response.raise_for_status()
-
-            full_text = ""
-            print(f"\n--- [Streaming Output from {model}] ---", flush=True)
-
-            # خواندن خط‌به‌خط پاسخ‌های JSON از اولاما
-            for line in response.iter_lines():
-                if line:
+            with session.post(OLLAMA_URL, json=payload, timeout=TIMEOUT, stream=True, allow_redirects=False) as response:
+                if 300 <= response.status_code < 400:
+                    return ""
+                response.raise_for_status()
+                full_text = ""
+                completed = False
+                print(f"\n--- [Streaming Output from {model}] ---", flush=True)
+                for line in response.iter_lines():
+                    if not line:
+                        continue
                     chunk = json.loads(line.decode("utf-8"))
+                    if chunk.get("error"):
+                        raise RuntimeError("Ollama returned an error")
                     text_chunk = chunk.get("response", "")
-                    
-                    # افزودن تکه متن به متن کل
                     full_text += text_chunk
-                    
-                    # چاپ زنده تکه متن در ترمینال بدون رفتن به خط بعد
                     print(text_chunk, end="", flush=True)
-
+                    if chunk.get("done") is True:
+                        completed = chunk.get("done_reason") in (None, "stop")
+                        break
+                if not completed:
+                    raise RuntimeError("Ollama response incomplete or truncated")
             print("\n----------------------------------------\n", flush=True)
 
             # پاک‌سازی تگ‌های احتمالی تفکر (مثل <think> یا channel thoughts)
@@ -327,7 +327,7 @@ def build_translation_prompt(text, context=""):
     )
     return prompt + glossary_context(text, load_glossary(runtime_config.GLOSSARY_PATH))
 
-def translate_page_result(text, context="", use_api=False):
+def translate_page_result(text, context="", use_api=False, *, bypass_cache=False):
     engine = "deepseek" if use_api else "ollama"
     if not text:
         return TranslationResult(FAILED_TRANSLATION, engine, "", False)
@@ -347,7 +347,7 @@ def translate_page_result(text, context="", use_api=False):
         try:
             cache = TranslationMemory(runtime_config.MEMORY_PATH)
             cached = cache.get(key, TRANSLATE_MODEL)
-            if cached:
+            if cached and not bypass_cache:
                 return cached
         except (OSError, sqlite3.Error):
             logger.warning("Local translation cache unavailable")

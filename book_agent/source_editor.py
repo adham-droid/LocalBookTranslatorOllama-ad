@@ -38,6 +38,9 @@ def clear_translation(element):
     element.translated = None
     element.translation_provider = None
     element.translation_model = None
+    element.translation_source_language = None
+    element.translation_target_language = None
+    element.reviewed = False
     element.status = "extracted"
 
 def markdown_changes(pages, content):
